@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>משחקיות בחירום</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700;900&family=Heebo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --sun:#f5c800;--sun2:#d4a800;
+  --sky:#0b7b6e;--sky2:#085c52;
+  --berry:#7b1040;--berry2:#5a0c2e;
+  --night:#1a2566;--night2:#111848;
+  --bg:#fff8f0;--paper:#ffffff;
+  --border:#ffe0b0;
+  --ink:#1a1200;--ink2:#3a2800;--ink3:#a08030;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--ink);font-family:'Heebo',sans-serif;direction:rtl;overflow-x:hidden}
+
+/* ── BOUNCY ANIMATIONS ── */
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.6}}
+
+.bounce{animation:bounce 1.2s ease-in-out infinite}
+.pop{animation:pop .5s cubic-bezier(.34,1.56,.64,1) both}
+.wiggle{animation:wiggle .5s ease-in-out infinite}
+.float-anim{animation:float 3s ease-in-out infinite}
+
+/* ── SCREENS ── */
+.sc{display:none;flex-direction:column;min-height:100vh;padding-bottom:56px}
+.sc.on{display:flex}
+
+/* ── COVER ── */
+.cover{background:linear-gradient(160deg,#fff8e0 0%,#fff0f5 50%,#f0f4ff 100%);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px 56px;text-align:center;position:relative;overflow:hidden}
+.cover::before{content:'🌈';font-size:120px;position:absolute;top:-20px;right:-20px;opacity:.12;transform:rotate(20deg)}
+.cover::after{content:'⭐';font-size:80px;position:absolute;bottom:20px;left:-10px;opacity:.15;animation:shimmer 2s ease-in-out infinite}
+.cover-emoji{font-size:5rem;line-height:1;margin-bottom:12px}
+.cover h1{font-family:'Frank Ruhl Libre',serif;font-size:3.5rem;font-weight:900;line-height:1.1;color:var(--berry);margin-bottom:8px}
+.cover h1 span{color:var(--sun2)}
+.cover-sub{font-size:1.2rem;line-height:1.8;color:var(--night);margin-bottom:12px}
+.cover-badge{background:var(--sun);color:var(--ink);font-size:.85rem;font-weight:900;padding:6px 16px;border-radius:50px;display:inline-block;margin-bottom:32px}
+
+/* ── NAV ── */
+.nav{padding:14px 20px 8px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;background:rgba(255,248,240,.92);backdrop-filter:blur(6px)}
+.back{background:none;border:none;color:#a08030;font-family:'Heebo',sans-serif;font-size:1rem;cursor:pointer;padding:4px 0}
+.nav-title{font-size:1rem;font-weight:900;color:var(--berry)}
+
+/* ── BUTTONS ── */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:18px 24px;border-radius:50px;border:none;cursor:pointer;font-family:'Heebo',sans-serif;font-size:1.15rem;font-weight:900;transition:transform .12s,box-shadow .15s;width:100%;letter-spacing:.01em}
+.btn:active{transform:scale(.95)}
+.btn-sun{background:var(--sun);color:var(--ink);box-shadow:0 4px 20px rgba(245,200,0,.4)}
+.btn-sky{background:var(--sky);color:#fff;box-shadow:0 4px 20px rgba(11,123,110,.3)}
+.btn-berry{background:var(--berry);color:#fff;box-shadow:0 4px 20px rgba(123,16,64,.3)}
+.btn-night{background:var(--night);color:#fff;box-shadow:0 4px 20px rgba(26,37,102,.28)}
+.btn-ghost{background:#fff;color:var(--night);border:2.5px solid var(--border)}
+.btn-sm{padding:12px 20px;font-size:1rem;width:auto}
+.btn:hover{transform:translateY(-2px)}
+
+/* ── SECTION PADS ── */
+.pad{padding:20px 20px 0}
+
+/* ── MAPPING CHIPS ── */
+.chip-group{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chip{padding:10px 18px;border-radius:50px;border:2.5px solid var(--border);background:#fff;font-family:'Heebo',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;color:var(--night);transition:all .15s}
+.chip.on{border-color:var(--sky);background:var(--sky);color:#fff;transform:scale(1.05)}
+.chip:active{transform:scale(.97)}
+
+/* ── SITUATION CARDS ── */
+.sit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px}
+.sit-card{background:#fff;border-radius:20px;border:2.5px solid var(--border);padding:16px 14px;cursor:pointer;text-align:center;transition:all .2s;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.sit-card:active{transform:scale(.96)}
+.sit-card.active{border-color:var(--sun2);background:linear-gradient(135deg,#fff8e0,#fff)}
+.sit-ico{font-size:2.2rem;margin-bottom:8px;line-height:1}
+.sit-name{font-size:.95rem;font-weight:900;color:var(--berry);line-height:1.3}
+
+/* ── GAME CARDS ── */
+.game-card{background:#fff;border-radius:24px;border:2.5px solid var(--border);padding:20px 18px;margin:0 20px 12px;box-shadow:0 3px 16px rgba(0,0,0,.07);transition:transform .15s}
+.game-card:active{transform:scale(.98)}
+.gc-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.gc-ico{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0}
+.gc-title{font-size:1.1rem;font-weight:900;color:var(--berry);line-height:1.3}
+.gc-age{font-size:.8rem;font-weight:700;color:var(--sky);margin-top:2px}
+.gc-body{font-size:1rem;line-height:1.7;color:var(--night)}
+.gc-how{background:linear-gradient(135deg,#f0fff8,#f0f8ff);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:.95rem;color:var(--sky2);border:1px solid rgba(11,123,110,.15)}
+.gc-badge{display:inline-flex;padding:4px 12px;border-radius:50px;font-size:.78rem;font-weight:900;margin-top:8px}
+.badge-sun{background:var(--sun);color:var(--ink)}
+.badge-sky{background:rgba(11,123,110,.12);color:var(--sky2)}
+.badge-berry{background:rgba(123,16,64,.1);color:var(--berry2)}
+
+/* ── GENERATOR ── */
+.gen-wheel{width:160px;height:160px;border-radius:50%;background:conic-gradient(var(--sun) 0 72deg,var(--sky) 72deg 144deg,var(--berry) 144deg 216deg,var(--night) 216deg 288deg,#e040a0 288deg 360deg);margin:20px auto;box-shadow:0 4px 24px rgba(0,0,0,.15);cursor:pointer;transition:transform .1s;position:relative}
+.gen-wheel:active{transform:scale(.95)}
+.gen-inner{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80px;height:80px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:0 2px 12px rgba(0,0,0,.1)}
+@keyframes spinWheel{0%{transform:rotate(0deg)}100%{transform:rotate(1440deg)}}
+.spinning{animation:spinWheel 1.5s cubic-bezier(.17,.67,.24,.99) forwards}
+.gen-result{background:#fff;border-radius:24px;border:2.5px solid var(--sun2);padding:20px;margin:0 20px;box-shadow:0 4px 20px rgba(245,200,0,.2);display:none;animation:pop .5s cubic-bezier(.34,1.56,.64,1) both}
+.gr-ico{font-size:3rem;text-align:center;margin-bottom:10px}
+.gr-title{font-size:1.4rem;font-weight:900;color:var(--berry);margin-bottom:8px;text-align:center}
+.gr-body{font-size:1.05rem;line-height:1.75;color:var(--night)}
+
+/* ── INTERACTIVE MINI GAMES ── */
+.mini-game{background:linear-gradient(135deg,#fff8e0 0%,#f0fff8 100%);border-radius:24px;border:2.5px solid var(--sun2);padding:22px 20px;margin:0 20px 16px;text-align:center}
+.mini-title{font-size:1.2rem;font-weight:900;color:var(--berry);margin-bottom:6px}
+.mini-sub{font-size:.92rem;color:var(--night);margin-bottom:16px}
+.counter-display{font-size:4rem;font-weight:900;color:var(--berry);line-height:1;margin:12px 0}
+.input-guess{width:100%;background:#fff;border:2.5px solid var(--border);border-radius:50px;padding:12px 18px;font-family:'Heebo',sans-serif;font-size:1.1rem;color:var(--ink);text-align:center;margin-bottom:10px}
+.input-guess:focus{outline:none;border-color:var(--sky)}
+.feed{font-size:1.1rem;font-weight:700;min-height:32px;margin-top:8px}
+
+/* ── SECTION HEADER ── */
+.sec-head{padding:24px 20px 12px;display:flex;align-items:center;gap:10px}
+.sec-head-ico{font-size:1.8rem}
+.sec-head h2{font-family:'Frank Ruhl Libre',serif;font-size:1.8rem;font-weight:700;color:var(--berry)}
+.sec-lbl{font-size:.8rem;font-weight:900;color:var(--sky);letter-spacing:.12em;text-transform:uppercase;padding:0 20px 8px}
+
+/* ── PULL QUOTE ── */
+.pq{margin:0 20px 16px;padding:18px 20px;border-right:6px solid var(--sun2);background:#fff;border-radius:0 18px 18px 0;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.pq p{font-family:'Frank Ruhl Libre',serif;font-size:1.2rem;line-height:1.8;color:var(--night);font-style:italic}
+.pq strong{color:var(--berry);font-style:normal}
+
+/* ── FUN STATS ── */
+.fun-stat{background:var(--sky);border-radius:20px;padding:18px;text-align:center;color:#fff;margin:0 8px 0 0;flex:1}
+.fun-stat .fs-num{font-size:2.4rem;font-weight:900;line-height:1}
+.fun-stat .fs-lbl{font-size:.85rem;opacity:.85;margin-top:4px}
+.stats-row{display:flex;gap:8px;padding:0 20px 20px}
+
+/* ── COLORFUL SECTION DIVIDERS ── */
+.wave{height:6px;background:linear-gradient(90deg,var(--sun),var(--sky),var(--berry),var(--night),var(--sun));border-radius:3px;margin:8px 20px}
+
+/* ── BOTTOM TABS ── */
+.tabs{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:2px solid var(--border);display:flex;z-index:30;box-shadow:0 -4px 20px rgba(0,0,0,.08)}
+.tab{flex:1;padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:all .15s;border:none;background:transparent}
+.tab-ico{font-size:1.4rem;line-height:1}
+.tab-lbl{font-size:.7rem;font-weight:700;color:var(--ink3)}
+.tab.cur .tab-lbl{color:var(--berry)}
+.tab.cur .tab-ico{transform:scale(1.2)}
+</style>
+</head>
+<body>
+
+<!-- ══ HOME ══ -->
+<div id="s-home" class="sc on">
+  <div class="cover">
+    <div class="cover-emoji bounce">🎮</div>
+    <h1 class="pop">משחקיות<br><span>בחירום!</span></h1>
+    <p class="cover-sub">כי גם בזמן הכי לא קל —<br>קצת צחוק עוזר לכולם לנשום.</p>
+    <div class="cover-badge">✨ לכל גיל ✨ לכל מצב ✨</div>
+    <button class="btn btn-berry" style="max-width:320px" onclick="showTab('map')">
+      🗺️ בנה/י משחק לפי המצב שלך
+    </button>
+    <div style="height:12px"></div>
+    <button class="btn btn-sun" style="max-width:320px" onclick="showTab('gen')">
+      🎰 מחולל משחקים — קח/י אחד אקראי!
+    </button>
+    <div style="height:12px"></div>
+    <button class="btn btn-ghost" style="max-width:320px;border-color:var(--sky);color:var(--sky)" onclick="showTab('sit')">
+      ⚡ משחקים לפי מצב חירום ספציפי
+    </button>
+  </div>
+</div>
+
+<!-- ══ MAPPING ══ -->
+<div id="s-map" class="sc">
+  <div class="nav"><button class="back" onclick="showTab('home')">בחזרה &#8594;</button><div class="nav-title">🗺️ מפה אישית</div></div>
+  <div class="pad">
+    <div style="font-family:'Frank Ruhl Libre',serif;font-size:2rem;font-weight:700;color:var(--berry);margin-bottom:6px">תן/י לנו<br>לבנות לך משחק.</div>
+    <p style="font-size:1.05rem;color:var(--night);margin-bottom:20px">3 שאלות קצרות — ואנחנו מגישים לך משחק מותאם &#128521;</p>
+
+    <div class="sec-lbl">1. מי בבית עכשיו?</div>
+    <div class="chip-group" id="who-chips">
+      <div class="chip" data-group="who" data-val="toddler" onclick="toggleChip(this)">👶 פעוט עד 5</div>
+      <div class="chip" data-group="who" data-val="child" onclick="toggleChip(this)">🧒 ילד 6–10</div>
+      <div class="chip" data-group="who" data-val="teen" onclick="toggleChip(this)">🧑 נוער 12–18</div>
+      <div class="chip" data-group="who" data-val="adult" onclick="toggleChip(this)">👤 מבוגר</div>
+      <div class="chip" data-group="who" data-val="elder" onclick="toggleChip(this)">👴 סב/סבתא</div>
+    </div>
+
+    <div class="sec-lbl">2. מה המצב עכשיו?</div>
+    <div class="chip-group" id="sit-chips">
+      <div class="chip" data-group="sit" data-val="mamad" onclick="toggleChip(this)">🔊 בממ"ד / אזעקה</div>
+      <div class="chip" data-group="sit" data-val="wait" onclick="toggleChip(this)">⏳ המתנה ארוכה</div>
+      <div class="chip" data-group="sit" data-val="home" onclick="toggleChip(this)">🏠 בבית ורגועים יחסית</div>
+      <div class="chip" data-group="sit" data-val="anxious" onclick="toggleChip(this)">😰 חרדה / מתח</div>
+    </div>
+
+    <div class="sec-lbl">3. כמה זמן יש?</div>
+    <div class="chip-group" id="time-chips">
+      <div class="chip" data-group="time" data-val="1" onclick="toggleChip(this)">⚡ דקה אחת</div>
+      <div class="chip" data-group="time" data-val="5" onclick="toggleChip(this)">⏱ 5 דקות</div>
+      <div class="chip" data-group="time" data-val="20" onclick="toggleChip(this)">🕐 20 דקות</div>
+      <div class="chip" data-group="time" data-val="long" onclick="toggleChip(this)">🌙 כל הערב</div>
+    </div>
+
+    <button class="btn btn-sun" onclick="generateMap()">✨ הגש/י לי משחק!</button>
+    <div style="height:16px"></div>
+    <div id="map-result" style="display:none"></div>
+    <div style="height:16px"></div>
+  </div>
+</div>
+
+<!-- ══ SITUATIONS ══ -->
+<div id="s-sit" class="sc">
+  <div class="nav"><button class="back" onclick="showTab('home')">בחזרה &#8594;</button><div class="nav-title">⚡ לפי מצב</div></div>
+  <div class="sec-head"><div class="sec-head-ico">⚡</div><h2>איפה אתם עכשיו?</h2></div>
+  <div class="sit-grid">
+    <div class="sit-card" onclick="showSituation('mamad')"><div class="sit-ico">🔊</div><div class="sit-name">בממ"ד<br>/ אזעקה</div></div>
+    <div class="sit-card" onclick="showSituation('wait')"><div class="sit-ico">⏳</div><div class="sit-name">המתנה<br>ארוכה</div></div>
+    <div class="sit-card" onclick="showSituation('home')"><div class="sit-ico">🏠</div><div class="sit-name">בבית<br>שוב</div></div>
+    <div class="sit-card" onclick="showSituation('bored')"><div class="sit-ico">😴</div><div class="sit-name">שעמום<br>קיצוני</div></div>
+    <div class="sit-card" onclick="showSituation('anxious')"><div class="sit-ico">💛</div><div class="sit-name">צריך<br>הרגעה</div></div>
+    <div class="sit-card" onclick="showSituation('energy')"><div class="sit-ico">⚡</div><div class="sit-name">יש להם<br>אנרגיה!</div></div>
+  </div>
+  <div style="height:20px"></div>
+  <div id="sit-games" style="display:none"></div>
+</div>
+
+<!-- ══ GENERATOR ══ -->
+<div id="s-gen" class="sc">
+  <div class="nav"><button class="back" onclick="showTab('home')">בחזרה &#8594;</button><div class="nav-title">🎰 מחולל</div></div>
+  <div class="pad" style="text-align:center">
+    <div style="font-family:'Frank Ruhl Libre',serif;font-size:2rem;font-weight:700;color:var(--berry);margin-bottom:6px">סובב/י את הגלגל!</div>
+    <p style="font-size:1.05rem;color:var(--night);margin-bottom:4px">לחץ/י על הגלגל לקבלת משחק אקראי</p>
+    <p style="font-size:.9rem;color:var(--ink3);margin-bottom:0">🎮 🎲 🎪 🎭 🎨</p>
+  </div>
+  <div class="gen-wheel" id="wheel" onclick="spinWheel()">
+    <div class="gen-inner" id="wheel-ico">🎮</div>
+  </div>
+  <p style="text-align:center;font-size:.9rem;color:var(--ink3);margin-bottom:16px">לחץ/י לסיבוב &#128071;</p>
+  <div class="gen-result" id="gen-result"></div>
+  <div id="gen-actions" style="display:none;padding:8px 20px">
+    <button class="btn btn-sun" onclick="spinWheel()">🎰 עוד אחד!</button>
+    <div style="height:8px"></div>
+    <button class="btn btn-ghost" style="border-color:var(--sky);color:var(--sky)" onclick="showTab('sit')">⚡ לפי מצב ספציפי</button>
+  </div>
+  <div style="height:16px"></div>
+</div>
+
+<!-- ══ MINI GAMES ══ -->
+<div id="s-mini" class="sc">
+  <div class="nav"><button class="back" onclick="showTab('home')">בחזרה &#8594;</button><div class="nav-title">🎮 משחקים מיידיים</div></div>
+  <div class="sec-head"><div class="sec-head-ico">🎮</div><h2>שחק/י עכשיו!</h2></div>
+
+  <!-- MINI 1: MEMORY WORD -->
+  <div class="mini-game">
+    <div class="mini-title">🧠 זיכרון מילים</div>
+    <div class="mini-sub">קרא/י את המילים, זכור/י, ואז ספור/י כמה ראית!</div>
+    <div id="words-display" style="font-size:1.4rem;font-weight:700;color:var(--night);line-height:2;min-height:60px"></div>
+    <div id="words-guess" style="display:none">
+      <p style="margin:8px 0;font-size:1rem;color:var(--ink3)">כמה מילים היו?</p>
+      <input class="input-guess" type="number" id="words-ans" placeholder="הכנס/י מספר...">
+      <button class="btn btn-sky btn-sm" style="margin:0 auto" onclick="checkWords()">בדוק/י!</button>
+    </div>
+    <div class="feed" id="words-feed"></div>
+    <button class="btn btn-sun btn-sm" style="margin:12px auto 0" onclick="startWords()">▶ התחל/י</button>
+  </div>
+
+  <!-- MINI 2: SPEED RHYMES -->
+  <div class="mini-game">
+    <div class="mini-title">🎵 מצא/י חרוז מהיר</div>
+    <div class="mini-sub">מצא/י מילה שמתחרזת — הכי מהר שאפשר!</div>
+    <div id="rhyme-word" style="font-size:2.8rem;font-weight:900;color:var(--berry);margin:10px 0;min-height:56px"></div>
+    <input class="input-guess" type="text" id="rhyme-ans" placeholder="כתוב/י חרוז..." oninput="checkRhyme()">
+    <div class="feed" id="rhyme-feed"></div>
+    <button class="btn btn-sky btn-sm" style="margin:10px auto 0" onclick="nextRhyme()">▶ מילה חדשה</button>
+  </div>
+
+  <!-- MINI 3: BODY GAME -->
+  <div class="mini-game">
+    <div class="mini-title">🕺 תנועה בחדר</div>
+    <div class="mini-sub">קרא/י בקול ועשה/י ביחד עם כולם!</div>
+    <div id="move-task" style="font-size:1.5rem;font-weight:700;color:var(--night);line-height:1.5;padding:10px;min-height:80px"></div>
+    <button class="btn btn-berry btn-sm" style="margin:10px auto 0" onclick="nextMove()">🎲 תנועה הבאה!</button>
+  </div>
+
+  <div style="height:16px"></div>
+</div>
+
+<!-- BOTTOM TABS -->
+<div class="tabs">
+  <button class="tab cur" id="tab-home" onclick="showTab('home')"><div class="tab-ico">🏠</div><div class="tab-lbl">ראשי</div></button>
+  <button class="tab" id="tab-map" onclick="showTab('map')"><div class="tab-ico">🗺️</div><div class="tab-lbl">מפה</div></button>
+  <button class="tab" id="tab-gen" onclick="showTab('gen')"><div class="tab-ico">🎰</div><div class="tab-lbl">מחולל</div></button>
+  <button class="tab" id="tab-sit" onclick="showTab('sit')"><div class="tab-ico">⚡</div><div class="tab-lbl">מצב</div></button>
+  <button class="tab" id="tab-mini" onclick="showTab('mini')"><div class="tab-ico">🎮</div><div class="tab-lbl">שחק/י</div></button>
+  <button class="tab" id="tab-prin" onclick="showTab('prin')"><div class="tab-ico">💡</div><div class="tab-lbl">עקרונות</div></button>
+  <button class="tab" id="tab-build" onclick="showTab('build')"><div class="tab-ico">🛠️</div><div class="tab-lbl">צור משחק</div></button>
+</div>
+
+<script>
+// ─── DATA ──────────────────────────────────────────────────────────────────
+// ── GAMES BANK — structured by WHO × SITUATION ──────────────────────
+// Each entry: who[], tags[], problem, mechanism, body, how
+var ALL_GAMES = [
+
+// ══════════════════════════════════════════════════════════════
+// 👶 פעוטות (גיל 1–5)
+// ══════════════════════════════════════════════════════════════
+
+{who:['toddler'],tags:['mamad','anxious'],ico:'🫧',age:'1–5',min:1,
+ title:'בועות קסם',
+ dim:['גוף'],
+ problem:'פעוט בפאניקה — לא מגיב למילים',
+ mechanism:'ויסות משותף דרך נשימה ויזואלית ועיצוב חיקוי',
+ body:'המבוגר מפשיל שפתיים ומנסה לנפח בועה דמיונית — לאט, ארוך, שקט. הפעוט מחקה אוטומטית. כל "בועה" = נשיפה ארוכה. חוזרים 5 פעמים.',
+ how:'<b>שלב 1:</b> שבו ברמת הפנים של הפעוט. <b>שלב 2:</b> הצמידו אצבע לפה ופשילו שפתיים לאט — בשקט. <b>שלב 3:</b> עקבו אחרי הפעוט — לא לדחוק. <b>שלב 4:</b> אחרי כל "בועה" — חייכו: "יפה! עוד אחת."',
+ why:'פעוטות לא מבינים הוראות מילוליות בעת מצוקה. חיקוי הוא מנגנון הרגעה פרימיטיבי. נשיפה ארוכה מפעילה את עצב הוואגוס תוך 30–60 שניות.',
+ bonus:'💡 שדרוג: הביאו קש ושתיית לו מים — הנשיפה עוד יותר ארוכה ומהנה.'},
+
+{who:['toddler'],tags:['mamad','anxious','wait'],ico:'🐻',age:'2–5',min:2,
+ title:'הדוב ישן',
+ dim:['דמיון','גוף'],
+ problem:'פעוט שצועק ולא מרגע — הסברים לא עוזרים',
+ mechanism:'גוף שלישי כמרחק בטוח + פרוטוקול כניסה לשינה',
+ body:'לוחשים: "הדוב ישן. הכל שקט. הדוב שם יד על הלב." הפעוט מחקה. "הדוב עוצם עיניים. הדוב נושם אט-אט." ממשיכים עד שנרגע.',
+ how:'<b>שלב 1:</b> לכו בעצמכם לשכיבה/ישיבה שקטה — הדגמה גופנית. <b>שלב 2:</b> קול לחוש — לא שאלות. <b>שלב 3:</b> תנו 30 שניות לחיקוי. <b>שלב 4:</b> הגדילו את ה"שקט" בהדרגה.',
+ why:'לוחש מוריד עוררות — המוח מפרש לחישה כסימן ביטחון. גוף שלישי (הדוב) מספק מרחק מהרגש. החיקוי הגופני עוקף את מנגנון ההגנה.',
+ bonus:'💡 שדרוג: הביאו בובת דוב — הפעוט "מרדים" את הדוב ומרגיע את עצמו בו זמנית.'},
+
+{who:['toddler'],tags:['mamad','anxious'],ico:'🌊',age:'2–5',min:2,
+ title:'גלי הים',
+ dim:['גוף','דמיון'],
+ problem:'פעוט עם גוף קשיח מפחד',
+ mechanism:'ויזואליזציה + תנועה קצבית — ויסות עצבי סומטי',
+ body:'"בואו נהיה גלים!" כולם מנופפים ידיים כגלים — לאט, לאט, לאט. "הגל עולה..." ידיים למעלה. "הגל יורד..." ידיים למטה. קצב אחיד, 10 גלים.',
+ how:'<b>שלב 1:</b> התחילו בעצמכם לפני שמבקשים מהפעוט. <b>שלב 2:</b> קצב אחיד — לא מהיר. <b>שלב 3:</b> אפשר להוסיף קול גל: "שְׁׁשְׁׁשְׁׁ". <b>שלב 4:</b> סיימו בגל שקט שמתיישב.',
+ why:'תנועה קצבית ידועה כמווסתת מערכת עצבים (קצבית גירוי דו-צדדי). הויזואליזציה מספקת תמונת "בטוח" שמתחרה עם תמונת האיום.',
+ bonus:'💡 שדרוג: השתמשו בשמיכה — מניפים אותה יחד כ"גל". מגע + תנועה + קצב = ויסות מהיר.'},
+
+{who:['toddler'],tags:['home','bored','energy'],ico:'🌈',age:'2–5',min:5,
+ title:'צייר/י עם כל הגוף',
+ dim:['גוף','רגש'],
+ problem:'פעוט עם אנרגיה בלתי נגמרת בבית',
+ mechanism:'ערוץ אנרגיה פיזי מובנה + ביטוי חושי',
+ body:'שמים נייר גדול (או שקית זבל פרוסה) על הרצפה. הפעוט "צובע" עם כפות ידיים, אצבעות, אפילו רגליים. מנחים: "עשה/י עננים! שמש! גשם!"',
+ how:'<b>שלב 1:</b> כסו את הרצפה עם ניר. <b>שלב 2:</b> צבעי אצבעות / גואש — לא פחדו מלכלוך. <b>שלב 3:</b> מנחים בנושאים: "עשה/י הכל סגול!" <b>שלב 4:</b> בסוף — "בואו נקנח" = ריטואל סיום.',
+ why:'ביטוי גופני-חושי מפחית קורטיזול בילדים קטנים. היצירה מספקת תחושת הישג והיצירה עצמה — הנאה.',
+ bonus:'💡 שדרוג: צלמו את היצירה ושלחו לסבים — הפעוט יגאה ויקבל חיזוק חיצוני.'},
+
+{who:['toddler'],tags:['home','wait'],ico:'🎵',age:'1–5',min:3,
+ title:'שיר בצבעים',
+ dim:['חברה','גוף'],
+ problem:'פעוט שלא יודע מה לעשות עם עצמו',
+ mechanism:'שגרה מוסיקלית + לימוד קוגניטיבי משחקי',
+ body:'שרים שיר מוכר (יש לי תרנגולת, ראש כתפיים...) ובכל פעם שאומרים צבע/חלק גוף — הפעוט נוגע בו. אפשר לשנות מהירות: מהיר / איטי.',
+ how:'<b>שלב 1:</b> בחרו שיר שהפעוט מכיר. <b>שלב 2:</b> עשו בעצמכם תנועות ראשונה. <b>שלב 3:</b> האיטו כשמגיע לחלק הקשה. <b>שלב 4:</b> "עוד פעם — מהר יותר!"',
+ why:'שילוב מוסיקה + תנועה + מיפוי גוף מפעיל מוח בצורה שלמה. שיר מוכר = ביטחון. מהירות משתנה = אתגר שמחזיק עירנות.',
+ bonus:'💡 שדרוג: הקליטו ושלחו לאבא/אמא שבחוץ — הפעוט יקבל חיזוק ויוצר קשר.'},
+
+// ══════════════════════════════════════════════════════════════
+// 🧒 ילדים (גיל 6–10)
+// ══════════════════════════════════════════════════════════════
+
+{who:['child'],tags:['mamad','anxious'],ico:'🦸',age:'6–11',min:3,
+ title:'מה הגיבור שלי עושה?',
+ dim:['דמיון','מחשבות'],
+ problem:'ילד שמרגיש חוסר אונים — "קורה לי"',
+ mechanism:'הזדהות עם דמות פעילה — קוגניטיב-נרטיבי',
+ body:'ילד בוחר גיבור שאוהב. "מה הגיבור שלך עושה עכשיו כשיש אזעקה?" "מה הכוח הסודי שלו?" "מה הוא/היא אומר/ת לעצמו/ה?" ואז: "ומה את/ה עושה כמוהו?"',
+ how:'<b>שלב 1:</b> ילד בוחר גיבור — לא אתם. <b>שלב 2:</b> שאלו שאלות פתוחות, לא הצעות. <b>שלב 3:</b> הכוח של הגיבור = כוח שיש גם לילד. <b>שלב 4:</b> "אז את/ה גם גיבור/ה — כי כנסת לממ"ד."',
+ why:'הפיכה מ"קורה לי" ל"אני בוחר" = ליבת טיפול קוגניטיבי-התנהגותי לילדים. גיבור מספק מודל פעיל. תחושת סוכנות מפחיתה חרדה מיידית.',
+ bonus:'💡 שדרוג: ציירו יחד "כרטיס כוח" של הגיבור — יתלה בממ"ד לפעם הבאה.'},
+
+{who:['child'],tags:['mamad','wait','anxious'],ico:'🔢',age:'6–11',min:2,
+ title:'קוד סודי — ספור עד 21',
+ dim:['מחשבות'],
+ problem:'מחשבות רצות שלא מאפשרות שקט',
+ mechanism:'עומס קוגניטיבי קל — עצירת לולאת חרדה חרדתי',
+ body:'מספרים יחד מ-1 עד 21. כל אחד אומר 1, 2 או 3 מספרים בתורו. מי שאומר 21 — מפסיד. צריך לחשוב טקטית: מה להשאיר לשני?',
+ how:'<b>שלב 1:</b> הסבירו חוק אחד בלבד בהתחלה. <b>שלב 2:</b> משחק ראשון — לא מחמירים. <b>שלב 3:</b> אחרי ניצחון — "מה הסוד שלך?" <b>שלב 4:</b> מספר מפסיד = מחליפים תפקידים.',
+ why:'משימה לוגית מפנה קשב מאמיגדלה לקורטקס הפרה-פרונטלי. "רעש לבן" קוגניטיבי עוצר רומינציה. הניצחון מחזיר תחושת שליטה.',
+ bonus:'💡 שדרוג: הוסיפו חוק — אסור לומר "3". מי שאומר — מפסיד. מגדיל קושי ועניין.'},
+
+{who:['child'],tags:['home','bored','energy'],ico:'🏗️',age:'5–11',min:10,
+ title:'בנה/י את בית החירום',
+ dim:['דמיון','רגש'],
+ problem:'חוסר אונים מול סיטואציה שלא בשליטת הילד',
+ mechanism:'שחק סמלי — עיבוד חרדה דרך מיניאטורה',
+ body:'ממה שיש — כריות, שמיכות, קופסאות — בונים "בית חירום מושלם". מה יש לו? ממ"ד? מחסן אוכל? חדר שינה? מה צריך כל אחד? מי גר שם?',
+ how:'<b>שלב 1:</b> "הבית חייב לפתור בעיה אחת." <b>שלב 2:</b> מבוגר = עוזר, לא מנחה. <b>שלב 3:</b> שאלו: "מה הכי חשוב שיהיה?" <b>שלב 4:</b> "מה עוד חסר?" — הילד מוביל.',
+ why:'בנייה של עולם מוגן שבו הילד שולט מאפשרת עיבוד חרדת ביטחון דרך שחק. הסמליות של "חסר" ו"יש" עוסקת ישירות בחרדה.',
+ bonus:'💡 שדרוג: תנו לילד "בלת"ם" שהוא המפקד — יסביר לכם מה לעשות בחירום אמיתי.'},
+
+{who:['child'],tags:['home','anxious','wait'],ico:'📦',age:'6–11',min:5,
+ title:'ארגז הדאגות',
+ dim:['מחשבות','רגש'],
+ problem:'דאגות שחוזרות שוב ושוב — לא מרפות',
+ mechanism:'דחיית דאגות (בורקובץ) — הפרדת דאגה מהרגע',
+ body:'כל ילד כותב/מצייר דאגה אחת על נייר קטן, מקפל, ושם ב"ארגז" (קופסה, שקית, מעטפה). ביחד אומרים: "הדאגה שמורה כאן. היא לא הולפת לאיפשהו. אבל עכשיו — לא עכשיו."',
+ how:'<b>שלב 1:</b> הכינו "ארגז" — גם קופסת קרטון עם כיסוי. <b>שלב 2:</b> כל אחד כותב — גם מבוגרים. <b>שלב 3:</b> הדאגה בפנים, הארגז נסגר. <b>שלב 4:</b> "אחרי ארוחת ערב — נוכל לפתוח אם רוצים."',
+ why:'דאגה נמשכת כי המוח מנסה "לא לשכוח". כשהיא כתובה ושמורה — המוח מרפה. קביעת "זמן דאגה" מוכח מחקרית כמפחית רומינציה.',
+ bonus:'💡 שדרוג: "קאנצ\'לו" — אחרי שבוע פותחים ובודקים: "כמה קרה? כמה לא?" ילדים מופתעים כמה דאגות "פחתו".'},
+
+{who:['child'],tags:['mamad','wait'],ico:'🗺️',age:'6–11',min:5,
+ title:'מפת המסע הבטוח',
+ dim:['מחשבות','גוף'],
+ problem:'פחד מהממ"ד כ"כלא" — חוסר תחושת שליטה על הסביבה',
+ mechanism:'מוכנות קוגניטיבית — פרוטוקול מוכנות',
+ body:'מציירים מפה של הבית + הממ"ד. מסמנים: ◎ כניסה מהירה. ★ מה יש שם? 💙 מי איפה? הילד "מלמד" את המבוגר איך להגיע הכי מהר.',
+ how:'<b>שלב 1:</b> ילד מוביל — מבוגר "לא יודע". <b>שלב 2:</b> שרטטו ביחד. <b>שלב 3:</b> "בדיקת עובדות" — הכנסה פיזית פעם אחת. <b>שלב 4:</b> תלו את המפה.',
+ why:'ידיעה מה לעשות מפחיתה חרדה יותר מכל הרגעה מילולית. הילד כמומחה = תחושת שליטה ובגרות.',
+ bonus:'💡 שדרוג: "מרוץ" — כמה שניות לוקח להגיע לממ"ד? תרגול הופך לשגרה ולא לאיום.'},
+
+{who:['child'],tags:['home','bored','wait'],ico:'🎭',age:'6–11',min:10,
+ title:'תחנת הרדיו של הבית',
+ dim:['חברה','דמיון'],
+ problem:'שעמום + מחשבות שליליות',
+ mechanism:'תפקידים חברתיים + יצירה מבנית',
+ body:'כל אחד מקבל תפקיד: כתב, מגיש מוזיקה, מגיש מזג אוויר בממ"ד, מגיש "חדשות טובות". מנהלים תחנת רדיו. כל תפקיד = 2 דקות.',
+ how:'<b>שלב 1:</b> "את/ה המנכ"ל של התחנה — מחלק תפקידים." <b>שלב 2:</b> כל אחד מתכונן דקה. <b>שלב 3:</b> "שידור חי" — לא מפסיקים. <b>שלב 4:</b> "ראיון" עם מאזין מהמשפחה.',
+ why:'תפקידים חברתיים מפעילים קורטקס פרה-פרונטלי ומקזזים תגובת איום. "חדשות טובות" מאמן מיקוד סלקטיבי — כישור התמודדות ידוע.',
+ bonus:'💡 שדרוג: הקליטו בטלפון ושלחו לאבא/אמא שבחוץ. מחזק קשר ומשמעות.'},
+
+// ══════════════════════════════════════════════════════════════
+// 🧑 נוער (גיל 12–18)
+// ══════════════════════════════════════════════════════════════
+
+{who:['teen'],tags:['mamad','anxious'],ico:'🎙️',age:'12–18',min:3,
+ title:'כתב מהשטח',
+ dim:['חברה','מחשבות'],
+ problem:'נוער שמרגיש מגוחך בממ"ד — מאבד עצמאות',
+ mechanism:'חשיפה נרטיבית — הפיכת חוויה לסיפור',
+ body:'אחד הנוער הופך ל"כתב" בשידור חי: "דוח מהשטח — אני כאן בממ"ד. יש לנו..." מדווח מה רואה, שומע, מרגיש — בגוף שלישי. "מה הכותרת?"',
+ how:'<b>שלב 1:</b> "את/ה הכתב/ת — לא הנפגע." <b>שלב 2:</b> שאלו: "מה רואים? מה שומעים? מה מרגישים?" <b>שלב 3:</b> "מה הדבר הכי מעניין שקורה?" <b>שלב 4:</b> "מה הכותרת?"',
+ why:'הפיכה מ"אני בחרדה" ל"אני מספר על החרדה" (הסרה) מפחיתה טעינות רגשית. נוער אוהב תפקידים שנשמעים בוגרים ומשמעותיים.',
+ bonus:'💡 שדרוג: הכינו "תחנת חדשות" — כסא, "מיקרופון" (שלט), "צלם". כל אחד מדווח תור.'},
+
+{who:['teen'],tags:['anxious','wait','home'],ico:'🌡️',age:'12–18',min:3,
+ title:'מד המתח',
+ dim:['רגש','חברה'],
+ problem:'נוער שמבייש את עצמו על חרדה — "חלש/ה"',
+ mechanism:'נרמול דרך כמות משותפת ומדידה',
+ body:'כולם מציבים את רמת המתח שלהם על סולם 0–10 בידיים (0 = ידיים צמודות, 10 = ידיים מרוחקות). בקול: "אני ב-7." מי הגבוה? מה גרם לזה? 5 דקות אחר כך — מודדים שוב.',
+ how:'<b>שלב 1:</b> מבוגרים גם מציגים — לא רק ילדים. <b>שלב 2:</b> "מה הוריד לך?" — לא "מה הרגיע אותך". <b>שלב 3:</b> אין "נכון ולא נכון". <b>שלב 4:</b> המדידה השנייה תמיד נמוכה יותר.',
+ why:'נוער מבייש חרדה. ראיית שאחרים ב-7-8 מנרמל. פעולת המדידה עצמה מפריעה לרומינציה ומחזירה מיקוד.',
+ bonus:'💡 שדרוג: "מה הוריד אחד מהמספר?" — כל אחד מציע דבר שעזר לו. בונים בנק משותף.'},
+
+{who:['teen'],tags:['home','bored'],ico:'🎭',age:'12–18',min:10,
+ title:'דוקו-דרמה',
+ dim:['דמיון','רגש'],
+ problem:'נוער שמרגיש "לא מעניין אותי כלום"',
+ mechanism:'פסיכודרמה — ביטוי רגשות אמיתיים דרך תפקיד',
+ body:'מגרילים תפקידים: "כתב", "שר הביטחון", "ילד 7 שנה", "אמא עייפה", "מפקד". כל אחד מגיב לאותה שאלה בתפקידו: "מה תעשה/י עכשיו?"',
+ how:'<b>שלב 1:</b> גרלו תפקידים בנייר. <b>שלב 2:</b> 1 דקה להכנה — מה הדמות חושבת? <b>שלב 3:</b> "ראיון" עם כל דמות. <b>שלב 4:</b> "ומה את/ה עצמך היית עושה?"',
+ why:'לבישת תפקיד מאפשרת ביטוי רגשות שקשה לומר ישירות. נוער מדבר בקלות יותר "בתוך" דמות. תובנות עצמיות צומחות.',
+ bonus:'💡 שדרוג: הקליטו "ראיון" עם כל דמות — "לתקשורת". נוער אוהב ליצור תוכן.'},
+
+{who:['teen'],tags:['home','wait'],ico:'✍️',age:'12–18',min:10,
+ title:'מכתב לעצמי מהעתיד',
+ dim:['מחשבות','אמונות'],
+ problem:'תחושה שהמצב לעולם לא ייגמר — חוסר תקווה',
+ mechanism:'התערבות בפרספקטיבת זמן — חיבור לרצף זמן',
+ body:'כותבים מכתב מ"עצמי בעוד 5 שנים" לעצמי של עכשיו. פותחים: "שלום, אני זוכר/ת את התקופה הזו..." מה עברת? מה למדת? מה חשוב שתדע/י עכשיו?',
+ how:'<b>שלב 1:</b> "הגרסה העתידית שלך כבר עברה את זה." <b>שלב 2:</b> 8 דקות כתיבה — לא מפסיקים. <b>שלב 3:</b> קוראים בקול רק אם רוצים. <b>שלב 4:</b> שומרים — פותחים בעוד שנה.',
+ why:'הרחבת פרספקטיבת זמן מפחיתה חרדה אקוטית. "תסתכל/י עליו מהעתיד" = כלי טיפול קוגניטיבי-התנהגותי ידוע. המכתב מחזק תחושת רציפות ועמידות.',
+ bonus:'💡 שדרוג: שלחו את המכתב לאימייל של עצמכם עם שליחה מתוזמנת לעוד שנה (אתר שליחת הודעות לעתיד).'},
+
+{who:['teen'],tags:['mamad','wait','anxious'],ico:'🧩',age:'12–18',min:2,
+ title:'שרשרת אסוציאציות',
+ dim:['מחשבות'],
+ problem:'מחשבות שלא עוצרות בממ"ד',
+ mechanism:'עומס קוגניטיבי בינוני — עצירת חרדה דרך פעילות שפתית',
+ body:'אחד אומר מילה. הבא — מיד ובלי לחשוב — אומר המילה הראשונה שעולה. ממשיכים מהר. מי שמתעכב יותר מ-3 שניות — "מפסיד" ומתחיל שרשרת חדשה.',
+ how:'<b>שלב 1:</b> להדגיש: "לא לחשוב — מה שעולה ראשון." <b>שלב 2:</b> מהיר מאוד. <b>שלב 3:</b> ב"תקיעות" — כולם צוחקים ועוזרים. <b>שלב 4:</b> אפשר לקבוע נושא.',
+ why:'אסוציאציות מהירות מפנות קשב מאמיגדלה לאוצר מילים. קצב מהיר = מוח לא יכול לדאוג ולשחק בו-זמנית.',
+ bonus:'💡 שדרוג: "אסוציאציות הפוכות" — צריך לומר מילה שלא קשורה בכלל. פתאום הרבה יותר קשה ומצחיק.'},
+
+// ══════════════════════════════════════════════════════════════
+// 👤 מבוגרים (הורים)
+// ══════════════════════════════════════════════════════════════
+
+{who:['adult'],tags:['mamad','anxious'],ico:'🧭',age:'מבוגר',min:2,
+ title:'קרקוע חושי 5-4-3-2-1',
+ dim:['גוף','מחשבות'],
+ problem:'הורה שמנסה להיות חזק בשביל כולם — קורס בפנים',
+ mechanism:'קרקוע — הפרעה לאמיגדלה דרך חושים',
+ body:'מדריך את עצמו/ה ואת הילדים: "5 דברים שאנחנו רואים... 4 שאנחנו שומעים... 3 שנוגעים בהם... 2 שמריחים... 1 שטועמים." אומרים בקול.',
+ how:'<b>שלב 1:</b> התחילו לבד — לא מחכים לשקט. <b>שלב 2:</b> קול רגוע — לא חפוז. <b>שלב 3:</b> כל תשובה = תשובה טובה. <b>שלב 4:</b> סוף — "אנחנו כאן. אנחנו בסדר."',
+ why:'קרקוע חושי מפעיל מוח התפיסה הגופנית ומפחית פעילות שקדה. עובד גם כשמנחים אחרים — המנחה נרגע בתהליך. דורש 90 שניות.',
+ bonus:'💡 שדרוג: הכינו "מפת חושים" — נייר עם 5/4/3/2/1 ממולא מראש — לתלות בממ"ד.'},
+
+{who:['adult'],tags:['mamad','anxious','wait'],ico:'🌊',age:'מבוגר',min:2,
+ title:'נשימה 4-4-6',
+ dim:['גוף'],
+ problem:'הורה עם דופק מהיר ולחץ בחזה',
+ mechanism:'ברייק ואגאלי — הפעלת מערכת פרה-סימפתטית',
+ body:'שאיפה דרך האף — 4 שניות. עצירה — 4 שניות. נשיפה דרך הפה — 6 שניות. 5 מחזורים. אפשר לעשות עם הילדים כ"קפיטן הגל".',
+ how:'<b>שלב 1:</b> "קפאו — מי יכול לנשום הכי לאט?" <b>שלב 2:</b> ספרו בקול: 1, 2, 3, 4. <b>שלב 3:</b> נשיפה ארוכה = הזכירו: "זה החלק החשוב." <b>שלב 4:</b> 5 מחזורים — לא פחות.',
+ why:'נשיפה ארוכה יותר משאיפה מפעילה עצב הוואגוס ומפחיתה דופק. 5 מחזורים = הורדה מדידה של עוררות תוך 90 שניות.',
+ bonus:'💡 שדרוג: "נשימת ידיים" — אצבע אחת עוקבת על כף יד שנייה: מעלה = שאיפה, למטה = נשיפה. ילדים מבינים מיד.'},
+
+{who:['adult'],tags:['home','anxious'],ico:'📋',age:'מבוגר',min:5,
+ title:'רשימת מה בשליטתי',
+ dim:['מחשבות'],
+ problem:'הורה ששוחה בדאגות שאין לו שליטה עליהן',
+ mechanism:'ניתוק קוגניטיבי — הפרדת "מה אמיתי" מ"מה אפשרי"',
+ body:'שתי עמודות: "מה בשליטתי עכשיו" | "מה לא בשליטתי עכשיו". 5 דברים בכל עמודה. מסכימים: על א׳ — פועלים. על ב׳ — "לשים בצד" לרגע.',
+ how:'<b>שלב 1:</b> כותבים — לא מדברים בלבד. <b>שלב 2:</b> לא לשפוט "זה קטן" — הכל נכתב. <b>שלב 3:</b> על עמודה א׳: "מה הפעולה הקטנה ביותר?" <b>שלב 4:</b> מבצעים אחת עכשיו.',
+ why:'רומינציה = מוח מנסה לפתור בעיה שלא ניתנת לפתרון. ההפרדה הכתובה עוצרת את הלולאה ומחזירה תחושת סוכנות.',
+ bonus:'💡 שדרוג: "סורגים" — קפלו את עמודה ב׳ ושימו בכיס. "כשנרצה — נוכל לפתוח."'},
+
+{who:['adult'],tags:['home','bored','wait'],ico:'💌',age:'מבוגר',min:10,
+ title:'מכתב לעצמי',
+ dim:['רגש','אמונות'],
+ problem:'הורה עם רגשות שצוברים ולא יוצאים',
+ mechanism:'כתיבה חומלת — קריסטין נף',
+ body:'כותבים מכתב ממבוגר שעבר את אותה תקופה — לעצמם של עכשיו. "שלום. אני יודע/ת שקשה. רציתי שתדע/י ש..." לא מתקנים — כותבים.',
+ how:'<b>שלב 1:</b> 8 דקות — לא מפסיקים לכתוב. <b>שלב 2:</b> "המבוגר מהעתיד כבר עבר את זה." <b>שלב 3:</b> לא חייבים לקרוא לאחרים. <b>שלב 4:</b> לקפל ולשמור.',
+ why:'כתיבה מנקודת מבט של עצמי חומל מפחיתה ביקורת עצמית ומחזקת רגולציה רגשית. מחקרים מראים הפחתה ב-קורטיזול.',
+ bonus:'💡 שדרוג: שתפו שורה אחת בלבד עם בן/בת הזוג — "הדבר שכתבתי לעצמי הוא..." — מחזק קרבה.'},
+
+{who:['adult'],tags:['home','anxious','wait'],ico:'🧩',age:'מבוגר',min:5,
+ title:'שחק/י עם ה"מה אם"',
+ dim:['מחשבות'],
+ problem:'מחשבות קטסטרופליות שלא ניתן לעצור',
+ mechanism:'הגרוע / הטוב / הסביר — בדיקת מציאות קוגניטיבית',
+ body:'לכל דאגה שעולה — שלוש שאלות: "מה הגרוע ביותר שיכול לקרות? מה הטוב ביותר? מה הסביר ביותר?" כותבים את שלושתן. עובדים עם הסביר.',
+ how:'<b>שלב 1:</b> לא לדחות את ה"גרוע" — לכתוב אותו. <b>שלב 2:</b> ה"טוב" — גם כשנראה לא ריאלי. <b>שלב 3:</b> "הסביר" — כמה אחוז מהדאגות כבר קרו? <b>שלב 4:</b> פועלים לפי "הסביר".',
+ why:'הפרדת קטסטרופה מסבירות מפחיתה קוגניציות אוטומטיות שליליות. "הסביר" מחזיר קורטקס פרה-פרונטלי לשיח.',
+ bonus:'💡 שדרוג: "ספר לי על פעם שה\'גרוע\' שחשבת לא קרה" — בד"כ מוצאים הרבה.'},
+
+// ══════════════════════════════════════════════════════════════
+// 👴 גיל שלישי (סבים/סבתות)
+// ══════════════════════════════════════════════════════════════
+
+{who:['elder'],tags:['mamad','anxious'],ico:'🎵',age:'גיל שלישי',min:2,
+ title:'שיר שמחזיר',
+ dim:['רגש','אמונות'],
+ problem:'סב/סבתא בחרדה — קשה לוורבליזציה',
+ mechanism:'זיכרון מוסיקלי + תחושת תפקיד',
+ body:'"חשוב/י על שיר ילדות שאהבת. שר/י אותו בשקט — רק לעצמך/ך." ואחרי דקה: "שר/י לנכדים — לימד/י אותם." הם הופכים ממדאגים למורים.',
+ how:'<b>שלב 1:</b> לא לבחור שיר בשבילם — הם בוחרים. <b>שלב 2:</b> "מה השיר שאמא/סבתא שרה לך?" <b>שלב 3:</b> נכדים מחקים. <b>שלב 4:</b> "שר/י שוב — הם רוצים עוד."',
+ why:'מוזיקה מוכרת מפעילה זיכרון רגשי חיובי ומפחיתה קורטיזול. לימוד לנכדים = תחושת תפקיד ומשמעות שמגינה מחרדה.',
+ bonus:'💡 שדרוג: "מה המילים?" — נכדים כותבים / מקליטים. הופכים לשיר משפחתי.'},
+
+{who:['elder'],tags:['mamad','anxious','wait'],ico:'🤲',age:'גיל שלישי',min:2,
+ title:'קצב יחד',
+ dim:['גוף','חברה'],
+ problem:'סב/סבתא שמרגיש/ה מסוגר/ת ורחוק/ה מהנכדים',
+ mechanism:'סנכרון עצבי — סנכרון עצבי קבוצתי דרך קצב',
+ body:'מחיאות כפיים בקצב פשוט — עם הנכדים, ביחד. סב/סבתא מוביל/ה. מתחילים לאט, מגבירים, מאטים שוב. "מי יכול/ה לשמור על הקצב?"',
+ how:'<b>שלב 1:</b> סב/סבתא = המנצח/ת — מחליטים את הקצב. <b>שלב 2:</b> נכדים מחקים. <b>שלב 3:</b> "בואו נוסיף רגל!" <b>שלב 4:</b> "עכשיו עיניים עצומות — מי שומר?"',
+ why:'קצב קבוצתי מסנכרן נשימה ומוריד עוררות. לגיל השלישי: תחושת חיבור גופני ומנהיגות בלי מאמץ פיזי גדול.',
+ bonus:'💡 שדרוג: "שיר + קצב" — מחיאות לשיר שסב/תא מכירים מהילדות.'},
+
+{who:['elder'],tags:['home','bored'],ico:'🏆',age:'גיל שלישי',min:10,
+ title:'טריוויה הדורות',
+ dim:['חברה','אמונות'],
+ problem:'סב/סבתא מרגיש/ה שולי — "לא רלוונטי/ת לדור הזה"',
+ mechanism:'היפוך היררכיה — הניסיון הופך למשאב',
+ body:'שתי קטגוריות: "ימים ישנים" (שאלות של סב/תא) ו"ימים אלה" (שאלות של נכדים). כל נכון = נקודה לדור. הסבים מנצחים ב"ישנים" — ועם כבוד!',
+ how:'<b>שלב 1:</b> סב/תא מכינים שאלות לבד — לא עוזרים. <b>שלב 2:</b> נכדים גם מכינים. <b>שלב 3:</b> "לא ידעתי!" = רגע חינוך. <b>שלב 4:</b> "ספר/י עוד על זה."',
+ why:'בחירום, סבים חשים לעיתים עומס + חוסר תפקיד. הטריוויה הופכת ניסיון חיים שלם למשאב ייחודי.',
+ bonus:'💡 שדרוג: "שאלה ברמת אליפות" — כל דור מכין שאלה שהאחר בוודאי לא יודע. מצחיק ומחבר.'},
+
+{who:['elder'],tags:['home','wait','anxious'],ico:'📖',age:'גיל שלישי',min:10,
+ title:'ספר/י לי על פעם',
+ dim:['אמונות','חברה'],
+ problem:'בדידות + ריחוק רגשי מהנכדים',
+ mechanism:'זהות נרטיבית — חיזוק זהות דרך עבר',
+ body:'נכד/ה שואל/ת: "ספר/י לי על יום שהיה לך קשה בחיים — ואיך יצאת ממנו." סב/תא מספרים. ואז: "מה עזר לך אז? אפשר לעשות את זה גם עכשיו?"',
+ how:'<b>שלב 1:</b> שאלה אחת בלבד — לא מפסיקים. <b>שלב 2:</b> נכד/ה מקשיב/ה — לא בטלפון. <b>שלב 3:</b> "וואו, לא ידעתי." <b>שלב 4:</b> "מה תגיד/י לי אם הייתי שם?"',
+ why:'שחזור זיכרון חיובי מחזק רציפות ו"עברתי דברים". הנכד מרגיש חיבור אמיתי, הסב/תא — ערך ומשמעות.',
+ bonus:'💡 שדרוג: הקליטו. "הסיפור של סבא/סבתא" שמור לנצח — מתנה אמיתית.'},
+
+{who:['elder'],tags:['home','bored','wait'],ico:'🌱',age:'גיל שלישי',min:15,
+ title:'מה עברנו — ועמדנו',
+ dim:['אמונות','רגש'],
+ problem:'חרדה על "המצב" — תחושה שזה גרוע מכל מה שהיה',
+ mechanism:'ציר עמידות — הפעלת משאבי עמידות מהעבר',
+ body:'סב/תא מציירים "קו חיים" — ציר עם ימים קשים שעברו. כותבים: מה קרה? מה עזר? מה למדנו? ואז: "מה מכל זה עוזר לנו עכשיו?"',
+ how:'<b>שלב 1:</b> "תצייר/י ציר מגיל 0 עד היום." <b>שלב 2:</b> סמן/י 3–5 נקודות קשות. <b>שלב 3:</b> על כל נקודה: "מה עשית?" <b>שלב 4:</b> "אז מה יש לך שאחרים אין?"',
+ why:'פסיכולוגיית עמידות: הפעלת זיכרון התמודדות מחזקת תחושת מסוגלות. "עמדתי פעם — אוכל שוב" = קוגניציה מגינה מוכחת.',
+ bonus:'💡 שדרוג: כל נכד/ה מוסיף/ה "מה הכי חזק בסבא/סבתא שלי" — נותנים לסב/תא ולא מחכים.'}
+];
+
+var WORDS_LIST = [
+  ['תפוז','ספר','כלב','שמיים','חתול'],
+  ['בית','ים','עץ','לחם','ציפור'],
+  ['מכונית','שמש','פרח','ילד','יד'],
+  ['ירח','דג','כוס','אש','חול'],
+  ['שיר','מים','אהבה','חלום','אמא']
+];
+var RHYME_PAIRS = {
+  'ילד':['ולד','תלד','גדל'],'בית':['חיית','כיסית','נסית'],
+  'ים':['שם','גם','עם','חם'],'כוכב':['אוהב'],
+  'כלב':['חלב'],'שמש':['חמש'],'לחם':['שלם','תם']
+};
+var RHYME_WORDS = Object.keys(RHYME_PAIRS);
+var MOVES = [
+  '🙌 כולם מוחאים כפיים פעמיים!','🦘 קפצו על רגל אחת 5 פעמים!',
+  '🌀 כולם מסתובבים פעם אחת!','🤸 ימין שמאל ימין שמאל!',
+  '🐘 הליכת פיל — 10 צעדים ענקיים!','🐭 הליכת עכבר — 10 צעדים זעירים!',
+  '🦁 לייבב כמו אריה!','🎭 קפאו כמו פסלים — 5 שניות!',
+  '🌊 תנועות גלים עם הידיים!','🐸 קפיצת צפרדע — גם ילדים וגם מבוגרים!',
+  '💃 ריקוד חופשי — 10 שניות!','🧊 קפאו! עכשיו — קפצו!'
+];
+
+
+// state
+var mapSelections = {};
+var wordsAnswer = 0, wordsStarted = false;
+var currentRhyme = '';
+var wheelSpinning = false;
+
+// ─── TABS ──────────────────────────────────────────────────────────────────
+function showTab(t) {
+  document.querySelectorAll('.sc').forEach(function(s){s.classList.remove('on');});
+  document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('cur');});
+  document.getElementById('s-'+t).classList.add('on');
+  var tb = document.getElementById('tab-'+t);
+  if (tb) tb.classList.add('cur');
+  window.scrollTo(0,0);
+}
+
+// ─── CHIPS ─────────────────────────────────────────────────────────────────
+function toggleChip(el) {
+  var grp = el.getAttribute('data-group');
+  var val = el.getAttribute('data-val');
+  document.querySelectorAll('[data-group="'+grp+'"]').forEach(function(c){c.classList.remove('on');});
+  el.classList.add('on');
+  mapSelections[grp] = val;
+}
+
+// ─── MAP GENERATOR ─────────────────────────────────────────────────────────
+function generateMap() {
+  var who  = mapSelections['who']  || '';
+  var sit  = mapSelections['sit']  || '';
+  var time = mapSelections['time'] || '';
+
+  if (!sit && !who) {
+    alert('בחר/י לפחות מצב אחד או מי בבית');
+    return;
+  }
+
+  // Filter strictly by both who AND sit
+  var eligible = ALL_GAMES.filter(function(g) {
+    var sitOk = !sit || g.tags.indexOf(sit) !== -1;
+    var whoOk = !who || g.who.indexOf(who) !== -1;
+    return sitOk && whoOk;
+  });
+
+  // Relax who if no results
+  if (eligible.length === 0 && sit) {
+    eligible = ALL_GAMES.filter(function(g) { return g.tags.indexOf(sit) !== -1; });
+  }
+  // Relax sit if still no results
+  if (eligible.length === 0 && who) {
+    eligible = ALL_GAMES.filter(function(g) { return g.who.indexOf(who) !== -1; });
+  }
+  if (eligible.length === 0) eligible = ALL_GAMES;
+
+  // Sort by time preference only (tiny random for variety)
+  eligible.sort(function(a,b) {
+    var sa = 0, sb = 0;
+    if (time === '1') { if (a.min <= 1) sa+=2; if (b.min <= 1) sb+=2; }
+    if (time === '5') { if (a.min <= 5) sa+=1; if (b.min <= 5) sb+=1; }
+    sa += Math.random() * 0.4;
+    sb += Math.random() * 0.4;
+    return sb - sa;
+  });
+  var top = eligible.slice(0, Math.min(3, eligible.length));
+
+  var whoMap = {toddler:'👶 פעוטות',child:'🧒 ילדים',teen:'🧑 נוער',adult:'👤 מבוגרים',elder:'👴 גיל שלישי'};
+  var sitMap = {mamad:'בממ"ד',wait:'המתנה ארוכה',home:'בבית',anxious:'חרדה/מתח'};
+  var desc = (who ? whoMap[who] : '') + (sit ? ' · ' + sitMap[sit] : '');
+
+  var html = '<div style="padding:0 0 16px">'
+    +'<p style="font-size:1rem;font-weight:900;color:var(--sky);padding:0 20px 4px">✨ משחקים לפי: '+desc+'</p>'
+    +'<p style="font-size:.88rem;color:var(--night);padding:0 20px 12px">כל משחק מיועד לפתור בעיה ספציפית — לא להסיח דעת.</p>';
+  top.forEach(function(g) { html += renderGameCard(g); });
+  html += '</div>';
+
+  var el = document.getElementById('map-result');
+  el.innerHTML = html;
+  el.style.display = 'block';
+  setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'start'});},100);
+}
+
+function dimBadge(dims) {
+  if (!dims) return '';
+  var colors = {רגש:'#ffe0f0',מחשבות:'#e0e8ff',גוף:'#e0fff8',דמיון:'#fff8e0',חברה:'#ffe8d0',אמונות:'#f0e8ff'};
+  var tc = {רגש:'#c0286a',מחשבות:'#2840c0',גוף:'#0a7060',דמיון:'#b08000',חברה:'#c06020',אמונות:'#7028c0'};
+  return dims.map(function(d){
+    return '<span style="background:'+(colors[d]||'#eee')+';color:'+(tc[d]||'#333')+';font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:50px;margin-left:4px">'+d+'</span>';
+  }).join('');
+}
+function whoLabel(whoArr) {
+  var map = {toddler:'👶פעוטות',child:'🧒ילדים',teen:'🧑נוער',adult:'👤מבוגרים',elder:'👴סבים'};
+  return whoArr.map(function(w){return map[w]||w;}).join(' ');
+}
+function renderGameCard(g) {
+  return '<div class="game-card">'
+    +'<div class="gc-head">'
+    +'<div class="gc-ico" style="background:linear-gradient(135deg,#fff8e0,#f0fff8)">'+g.ico+'</div>'
+    +'<div style="flex:1">'
+    +'<div class="gc-title">'+g.title+'</div>'
+    +'<div class="gc-age">גיל '+g.age+' · '+g.min+' דקות+</div>'
+    +'<div style="margin-top:4px">'+dimBadge(g.dim)+'</div>'
+    +'</div></div>'
+    +'<div style="background:#fff0f5;border-radius:10px;padding:9px 12px;margin:10px 0;font-size:.92rem;color:var(--berry)">'
+    +'<strong>🎯 הבעיה:</strong> '+g.problem+'</div>'
+    +'<div style="background:#f0fff8;border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:.88rem;color:var(--sky)">'
+    +'<strong>🔬 מנגנון:</strong> '+g.mechanism+'</div>'
+    +'<div class="gc-body" style="margin-bottom:10px">'+g.body+'</div>'
+    +'<div style="background:#f4f2ff;border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:.92rem;line-height:1.7;color:#333">'
+    +'<strong>📋 הוראות מפורטות:</strong><br>'+g.how+'</div>'
+    +'<div style="background:#e8f4e8;border-radius:10px;padding:9px 12px;font-size:.9rem;color:#2a5a2a">'+g.bonus+'</div>'
+    +'</div>';
+}
+
+// ─── SITUATIONS ────────────────────────────────────────────────────────────
+var SIT_META = {
+  mamad:  {ico:'🔊',title:'בממ"ד / אזעקה',    color:'var(--berry)',tip:'מטרה: ויסות עצבי מהיר + תחושת שליטה. לא הסחה — עיגון.'},
+  wait:   {ico:'⏳',title:'המתנה ארוכה',       color:'var(--night)',tip:'מטרה: עיסוק קוגניטיבי שמונע מחשבות שליליות.'},
+  home:   {ico:'🏠',title:'בבית — יחסית רגועים',color:'var(--sky)',  tip:'מטרה: בניית חוסן לטווח ארוך + חיבור משפחתי.'},
+  bored:  {ico:'😴',title:'שעמום / תקיעות',    color:'var(--sun2)', tip:'מטרה: הפעלה + תחושת שליטה בזמן.'},
+  anxious:{ico:'💛',title:'חרדה / מתח',         color:'#c47020',     tip:'מטרה: ויסות מלמטה למעלה — גוף → נשימה → רגש → קוגניציה.'},
+  energy: {ico:'⚡',title:'יש להם אנרגיה!',    color:'var(--berry)',tip:'מטרה: ערוץ אנרגיה פיזית לשחרור קורטיזול ואדרנלין.'}
+};
+var WHO_LABELS = {toddler:'👶 פעוטות (עד 5)',child:'🧒 ילדים (6–11)',teen:'🧑 נוער (12–18)',adult:'👤 מבוגרים',elder:'👴 גיל שלישי'};
+var WHO_ORDER  = ['toddler','child','teen','adult','elder'];
+
+function showSituation(key) {
+  document.querySelectorAll('.sit-card').forEach(function(c){c.classList.remove('active');});
+  event.currentTarget.classList.add('active');
+  var meta = SIT_META[key];
+
+  var html = '<div style="padding:0 20px 12px">'
+    +'<div style="background:linear-gradient(135deg,#fff8e0,#fff0f5);border-radius:16px;padding:14px;margin-bottom:16px;border-right:5px solid '+meta.color+'">'
+    +'<div style="font-size:1.5rem;margin-bottom:4px">'+meta.ico+' '+meta.title+'</div>'
+    +'<p style="font-size:.95rem;color:var(--night)">'+meta.tip+'</p>'
+    +'</div></div>';
+
+  // Group games by who, only those tagged for this situation
+  var found = false;
+  WHO_ORDER.forEach(function(w) {
+    var games = ALL_GAMES.filter(function(g) {
+      return g.who.indexOf(w) !== -1 && g.tags.indexOf(key) !== -1;
+    });
+    if (games.length === 0) return;
+    found = true;
+    html += '<div style="padding:0 20px 6px">'
+      +'<div style="font-size:.88rem;font-weight:900;color:var(--sky);background:rgba(11,123,110,.08);border-radius:8px;padding:6px 12px;display:inline-block;margin-bottom:8px">'+WHO_LABELS[w]+'</div>'
+      +'</div>';
+    games.forEach(function(g){ html += renderGameCard(g); });
+  });
+
+  if (!found) {
+    html += '<p style="padding:0 20px;color:var(--night);font-size:1rem">אין משחקים מוגדרים למצב זה עדיין.</p>';
+  }
+
+  var el = document.getElementById('sit-games');
+  el.innerHTML = html;
+  el.style.display = 'block';
+  setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'start'});},100);
+}
+
+// ─── WHEEL ─────────────────────────────────────────────────────────────────
+var wheelIcos = ['🎮','🎲','🎭','🎨','🎪','🎵','🏆','🎉'];
+var wIdx = 0;
+
+function spinWheel() {
+  if (wheelSpinning) return;
+  wheelSpinning = true;
+  document.getElementById('gen-result').style.display = 'none';
+  document.getElementById('gen-actions').style.display = 'none';
+  var w = document.getElementById('wheel');
+  w.classList.add('spinning');
+  wIdx = (wIdx+1) % wheelIcos.length;
+  document.getElementById('wheel-ico').textContent = wheelIcos[wIdx];
+  setTimeout(function(){
+    w.classList.remove('spinning');
+    wheelSpinning = false;
+    var g = ALL_GAMES[Math.floor(Math.random()*ALL_GAMES.length)];
+    var el = document.getElementById('gen-result');
+    el.innerHTML = '<div class="gr-ico">'+g.ico+'</div>'
+      +'<div class="gr-title">'+g.title+'</div>'
+      +'<div style="background:#fff0f5;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:.9rem;color:var(--berry)"><strong>הבעיה שפותר:</strong> '+g.problem+'</div>'
+      +'<div class="gr-body" style="margin-bottom:8px">'+g.body+'</div>'
+      +'<div class="gc-how">'+g.how+'</div>'
+      +'<div style="margin-top:10px"><span class="gc-badge badge-sun">גיל '+g.age+'</span> <span class="gc-badge badge-sky">'+g.min+' דקות+</span></div>';
+    el.style.display = 'block';
+    document.getElementById('gen-actions').style.display = 'block';
+  },1500);
+}
+
+// ─── WORDS GAME ────────────────────────────────────────────────────────────
+var wordsSet = [];
+function startWords() {
+  var set = WORDS_LIST[Math.floor(Math.random()*WORDS_LIST.length)];
+  wordsSet = set;
+  wordsAnswer = set.length;
+  var el = document.getElementById('words-display');
+  var guessEl = document.getElementById('words-guess');
+  var feedEl = document.getElementById('words-feed');
+  guessEl.style.display = 'none';
+  feedEl.textContent = '';
+  document.getElementById('words-ans').value = '';
+  var i = 0;
+  el.textContent = '';
+  function showNext() {
+    if (i < set.length) {
+      el.textContent = set[i];
+      i++;
+      setTimeout(showNext, 1000);
+    } else {
+      el.textContent = '❓';
+      guessEl.style.display = 'block';
+    }
+  }
+  showNext();
+}
+function checkWords() {
+  var ans = parseInt(document.getElementById('words-ans').value);
+  var feed = document.getElementById('words-feed');
+  if (ans === wordsAnswer) {
+    feed.textContent = '🎉 נכון! היו ' + wordsAnswer + ' מילים!';
+    feed.style.color = 'var(--sky)';
+  } else {
+    feed.textContent = '❌ לא בדיוק... היו ' + wordsAnswer + ' מילים. נסה/י שוב!';
+    feed.style.color = 'var(--berry)';
+  }
+}
+
+// ─── RHYME GAME ────────────────────────────────────────────────────────────
+function nextRhyme() {
+  currentRhyme = RHYME_WORDS[Math.floor(Math.random()*RHYME_WORDS.length)];
+  document.getElementById('rhyme-word').textContent = currentRhyme;
+  document.getElementById('rhyme-ans').value = '';
+  document.getElementById('rhyme-feed').textContent = '';
+}
+function checkRhyme() {
+  var ans = document.getElementById('rhyme-ans').value.trim();
+  if (!ans || !currentRhyme) return;
+  var feed = document.getElementById('rhyme-feed');
+  var valid = RHYME_PAIRS[currentRhyme] || [];
+  // Simple check: last 2 chars match
+  var lastTwo = currentRhyme.slice(-2);
+  if (ans.slice(-2) === lastTwo && ans !== currentRhyme) {
+    feed.textContent = '🎵 חרוז מצוין! כל הכבוד!';
+    feed.style.color = 'var(--sky)';
+  } else if (ans.length >= 2) {
+    feed.textContent = '🤔 לא ממש... נסה/י שוב';
+    feed.style.color = 'var(--ink3)';
+  }
+}
+
+// ─── MOVES GAME ────────────────────────────────────────────────────────────
+var moveIdx = -1;
+function nextMove() {
+  moveIdx = (moveIdx + 1) % MOVES.length;
+  var el = document.getElementById('move-task');
+  el.style.opacity = '0';
+  setTimeout(function(){
+    el.textContent = MOVES[moveIdx];
+    el.style.opacity = '1';
+  }, 200);
+}
+// init first move
+nextMove();
+nextRhyme();
+</script>
+
+<!-- PRINCIPLES -->
+<div id="s-prin" class="sc">
+  <div class="nav"><button class="back" onclick="showTab('home')">בחזרה &#8594;</button><div class="nav-title">💡 עקרונות ויצירה</div></div>
+  <div style="padding:20px 20px 0">
+    <div style="font-family:'Frank Ruhl Libre',serif;font-size:2rem;font-weight:700;color:var(--berry);margin-bottom:6px">איך מפתחים<br>משחקיות בעצמנו?</div>
+    <p style="font-size:1rem;color:var(--night);margin-bottom:20px">5 עקרונות + מדריך ספציפי לכל גיל</p>
+  </div>
+
+  <!-- 5 UNIVERSAL PRINCIPLES -->
+  <div style="padding:0 20px">
+    <div style="font-size:.85rem;font-weight:900;color:var(--sky);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px">5 עקרונות אוניברסליים</div>
+
+    <div class="game-card" style="margin:0 0 10px">
+      <div class="gc-head"><div class="gc-ico" style="background:#fff8e0">🎯</div>
+      <div><div class="gc-title">1. הגדירו בעיה — לא פעילות</div></div></div>
+      <div class="gc-body">לפני שבוחרים משחק — שאלו: "מה הבעיה שאני רוצה לפתור?" חרדה? שעמום? חוסר שליטה? בדידות? כל בעיה מחייבת מנגנון שונה.</div>
+      <div style="background:#f4f9ff;border-radius:10px;padding:10px;margin-top:8px;font-size:.9rem">🔑 <strong>כלל אצבע:</strong> אם אתם לא יודעים מה הבעיה — שאלו את הילד/ה. "מה הכי קשה עכשיו?"</div>
+    </div>
+
+    <div class="game-card" style="margin:0 0 10px">
+      <div class="gc-head"><div class="gc-ico" style="background:#f0fff8">🔄</div>
+      <div><div class="gc-title">2. הפכו בעיה לאתגר</div></div></div>
+      <div class="gc-body">כל בעיה בחירום ניתנת להפיכה לאתגר: פחד → "מה הגיבור שלך עושה?". דאגות → "בואו נספור אותן ונשים בארגז". בדידות → "בואו ניצור תחנת רדיו".</div>
+      <div style="background:#f4f9ff;border-radius:10px;padding:10px;margin-top:8px;font-size:.9rem">🔑 <strong>הנוסחה:</strong> [בעיה] → "בואו נהפוך את זה ל..." → [אתגר שניתן לנצח]</div>
+    </div>
+
+    <div class="game-card" style="margin:0 0 10px">
+      <div class="gc-head"><div class="gc-ico" style="background:#fff0f8">👑</div>
+      <div><div class="gc-title">3. הילד/ה הוא/היא המנחה</div></div></div>
+      <div class="gc-body">תחושת שליטה = תרופה לחרדה. בכל פעם שאפשר — תנו לילד/ה להחליט, להוביל, לדרג, לבחור. המבוגר הוא "אורח" במשחק שלהם.</div>
+      <div style="background:#f4f9ff;border-radius:10px;padding:10px;margin-top:8px;font-size:.9rem">🔑 <strong>שאלו:</strong> "את/ה הבוס — מה אנחנו עושים עכשיו?"</div>
+    </div>
+
+    <div class="game-card" style="margin:0 0 10px">
+      <div class="gc-head"><div class="gc-ico" style="background:#f0fff0">⏱</div>
+      <div><div class="gc-title">4. כמה שיותר קצר — כך יותר טוב</div></div></div>
+      <div class="gc-body">בחירום, טווח הקשב קצר. משחק של 1–2 דקות שמצליח עדיף על פעילות של 20 דקות שמתפוררת. תמיד סיימו לפני שמשתעממים.</div>
+      <div style="background:#f4f9ff;border-radius:10px;padding:10px;margin-top:8px;font-size:.9rem">🔑 <strong>כלל:</strong> אם ילד מבקש "עוד!" — זה הזמן לעצור ולחזור מחר.</div>
+    </div>
+
+    <div class="game-card" style="margin:0 0 16px">
+      <div class="gc-head"><div class="gc-ico" style="background:#fff8f0">🌈</div>
+      <div><div class="gc-title">5. המבוגרים גם משחקים — לא רק מנחים</div></div></div>
+      <div class="gc-body">ילדים לומדים מחיקוי. כשמבוגר משחק, נושם, יוצר, צוחק — הוא נותן רשות לילד לעשות את אותו הדבר. ויסות משותף = ויסות הדדי.</div>
+      <div style="background:#f4f9ff;border-radius:10px;padding:10px;margin-top:8px;font-size:.9rem">🔑 <strong>אם אתם לא מסוגלים לשחק עכשיו</strong> — זה סימן שגם אתם זקוקים לויסות.</div>
+    </div>
+
+    <!-- AGE-SPECIFIC PRINCIPLES -->
+    <div style="font-size:.85rem;font-weight:900;color:var(--berry);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;margin-top:4px">מדריך לפי גיל</div>
+
+    <div id="prin-tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+      <button class="chip on" onclick="showPrin('toddler',this)">👶 פעוטות</button>
+      <button class="chip" onclick="showPrin('child',this)">🧒 ילדים</button>
+      <button class="chip" onclick="showPrin('teen',this)">🧑 נוער</button>
+      <button class="chip" onclick="showPrin('adult',this)">👤 מבוגרים</button>
+      <button class="chip" onclick="showPrin('elder',this)">👴 גיל שלישי</button>
+    </div>
+    <div id="prin-content"></div>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<script>
+var PRIN = {
+  toddler: {
+    title:'👶 פעוטות (1–5)',color:'var(--teal)',
+    items:[
+      {ico:'🫧',dim:'גוף',t:'גוף לפני מילים','b':'פעוטות לא מגיבים להסברים בזמן מצוקה. תתחילו עם גוף: חיבוק, קצב, נשימה. נשיפה ארוכה = ברייק ואגאלי. מילים — אחר כך.'},
+      {ico:'🔄',dim:'חברה',t:'חיקוי הוא הכלי','b':'הדגימו — לא תדרכו. כשאתם יושבים שקט, נושמים לאט, מנפנפים לאט — הפעוט יחקה. זה ויסות משותף טבעי.'},
+      {ico:'🎵',dim:'רגש',t:'קצב וחזרה = ביטחון','b':'פעוטות אוהבים חזרה — לא חידוש. שיר שמכירים, פעולה שחוזרת, קצב קבוע = תחושת בטחון. אל תחדשו בזמן לחץ.'},
+      {ico:'🌈',dim:'דמיון',t:'חושים לפני שפה','b':'צבע, מרקם, קול, ריח — אלה השפה של פעוטות. פעילות חושית (צביעה, עיסה, מים) מרגיעה יותר מכל שיחה.'},
+      {ico:'⏱',dim:'גוף',t:'30 שניות מספיקות','b':'3 נשיפות, 5 חיבוקים, שיר אחד — הצלחה. לא צריך תוכנית ארוכה. קצרים ומוצלחים עדיפים על ארוכים ומתפוררים.'}
+    ],
+    create:'<strong>איך יוצרים משחק לפעוט?</strong><br>פעולה גופנית פשוטה + קצב + חיקוי + הצלחה קטנה.<br><em>דוגמה:</em> "בואו נהיה כמו פילים — הולכים לאט לאט, צועדים כבד כבד, עוצרים, נושמים..."'
+  },
+  child: {
+    title:'🧒 ילדים (6–11)',color:'var(--sky)',
+    items:[
+      {ico:'🦸',dim:'דמיון',t:'גיבור + שליטה','b':'ילדים זקוקים לתחושת סוכנות. משחק שבו הם מחליטים, מובילים, שופטים = תרופה לחרדה. "את/ה הבוס של המשחק."'},
+      {ico:'📏',dim:'מחשבות',t:'חוקים ברורים + ניצחון','b':'ילדים אוהבים מסגרה. חוק אחד בכל פעם, ניצחון שניתן להשיג, הפסד שאינו עונש. מסגרה = ביטחון קוגניטיבי.'},
+      {ico:'📖',dim:'רגש',t:'סיפור = כלי עיבוד רגשי','b':'ילדים מעבדים חרדה דרך סיפורים. "ספר/י לי על ילד שהיה בממ"ד ופחד" = טיפול. הסיפור יכול להיות מגוחך — עדיף כך.'},
+      {ico:'📦',dim:'מחשבות',t:'אחד בכל פעם','b':'ילדים בחרדה מתקשים עם הצפה. "עכשיו רק נשים יד על הלב" > "בואו ננשום ונדמיין ונרגע." משימה אחת = הצלחה.'},
+      {ico:'🏗️',dim:'חברה',t:'בנייה יחד = קשר + שליטה','b':'פעילות יצירתית משותפת מחזקת קשר ומספקת שליטה סמלית. הילד בונה עולם שהוא מנהל — שמכיל את הפחד.'}
+    ],
+    create:'<strong>איך יוצרים משחק לילד?</strong><br>זהה בעיה → הפוך לאתגר עם חוק ברור → תן לילד להוביל → סיים בניצחון.<br><em>דוגמה:</em> "את/ה הבלש — מצא/י 5 דברים כחולים. כמה שניות לקח? רשמנו את השיא!"'
+  },
+  teen: {
+    title:'🧑 נוער (12–18)',color:'var(--berry)',
+    items:[
+      {ico:'🎙',dim:'חברה',t:'תפקידים בוגרים = השתתפות','b':'נוער רוצה להיות מטופל כמבוגר. תנו תפקידים שנשמעים רציניים: כתב, מנהל משבר, מומחה, פסיכולוג. הם ישתתפו.'},
+      {ico:'🤫',dim:'רגש',t:'הזמינו — לא כפו','b':'נוער שמרגיש לחץ סוגר. "בא/י ל..." > "בואו ל...". ברירה: "רוצה להצטרף? לא חייב/ת." הם לרוב יצטרפו כשמרגישים שזה הבחירה שלהם.'},
+      {ico:'📱',dim:'חברה',t:'טכנולוגיה = כוח — לא אויב','b':'השתמשו בטלפון למשחק. הקלטה, שידור, פוסט משפחתי, שיחת וידאו לחבר. טכנולוגיה שהם בוחרים = כלי ויסות.'},
+      {ico:'😂',dim:'רגש',t:'הומור = פורקן רגשי לגיטימי','b':'נוער מפחד להיות "פחדן". הומור ואבסורד מאפשרים פורקן בלי חשיפה רגשית. אל תרצינו כשהם מצחיקים — זה הגנה בריאה.'},
+      {ico:'🔬',dim:'מחשבות',t:'הסברים מדעיים = הגיון = שיתוף','b':'נוער מגיב לעובדות. "הנשיפה הארוכה מפעילה עצב הוואגוס" > "תתנשם זה יעזור". הם מחפשים הגיון — תנו להם.'}
+    ],
+    create:'<strong>איך יוצרים פעילות לנוער?</strong><br>תן תפקיד בוגר → אל תכפה → הסבר את ה"למה" → השתמש בטכנולוגיה.<br><em>דוגמה:</em> "את/ה הפסיכולוג/ית — מה הייתה אומר/ת למשפחה שיושבת בממ"ד? מה עוזר לפחד לרדת?"'
+  },
+  adult: {
+    title:'👤 מבוגרים',color:'var(--night)',
+    items:[
+      {ico:'🫁',dim:'גוף',t:'הגוף קודם — לא המחשבה','b':'בחירום, הגוף מגיב לפני המחשבה. נשימה, תנועה, קרקוע חושי — אלה הכלים הראשונים. מחשבות יתייצבו אחר כך.'},
+      {ico:'🤝',dim:'חברה',t:'חברים ועמיתים = רשת הגנה','b':'מבוגרים בחירום נוטים להסתגר. קשר עם חבר — גם הודעה קצרה — מפחית חרדה יותר מכל כלי עצמי. יזמו, אל תחכו.'},
+      {ico:'📋',dim:'מחשבות',t:'מה בשליטתי — מה לא','b':'רומינציה = מחשבה חוזרת על מה שאינו בשליטה. כתיבת "מה כן בשליטתי" ופעולה קטנה אחת ממנה — עוצרת את הלולאה.'},
+      {ico:'😂',dim:'רגש',t:'הומור הוא כלי בגרות — לא בריחה','b':'צחוק, אבסורד, בדיחות עצמיות — אלה מנגנוני הגנה בוגרים שמאפשרים להמשיך לתפקד. לא לדכא אותם בזמן קשה.'},
+      {ico:'✍️',dim:'רגש',t:'כתיבה כשחרור — לא ליומן','b':'8 דקות כתיבה חופשית — ללא תיקונים, ללא עצירה — מפחיתות קורטיזול. לא צריך "יומן". נייר וכלי כתיבה מספיקים.'}
+    ],
+    create:'<strong>איך יוצרים פעילות משחקית כמבוגר?</strong><br>זהה את מה שכבד עכשיו (רגש? גוף? מחשבה?) → בחר ממד → הפוך לפעולה מובנית עם כלל אחד.<br><em>דוגמה:</em> "אנחנו מוצפים — בואו כל אחד כותב דאגה אחת על פתק ושמים בקופסה. אחרי ארוחת הערב — נפתח ונראה."'
+  },
+  elder: {
+    title:'👴 גיל שלישי (סבים/סבתות)',color:'#c47020',
+    items:[
+      {ico:'🏆',dim:'אמונות',t:'ניסיון חיים = משאב — לא עומס','b':'סבים/סבתות עברו תקופות קשות — זה כוח אמיתי. פעילות שמנגישה את הניסיון שלהם (סיפורים, שיר, ידע) מפחיתה חרדה ומחזירה ערך.'},
+      {ico:'🤲',dim:'גוף',t:'קצב + מגע = ויסות בלי עומס','b':'לא לדרוש תנועה גדולה. קצב כפות ידיים, שיר בישיבה, מפה שמציירים — כל אלה עובדים בלי עומס גופני שסבים עשויים לחוש.'},
+      {ico:'👶',dim:'חברה',t:'הנכד/ה = גשר וגם מטרה','b':'קשר עם נכדים מגן על הגיל השלישי. כשסב/תא מלמד/ת נכד — שניהם מרוויחים. הנכד מחובר, הסב/תא מרגיש/ה ערך ומשמעות.'},
+      {ico:'🔇',dim:'רגש',t:'שקט = ויסות לגיטימי','b':'לא כל בן הגיל השלישי זקוק לפעילות. לפעמים נוכחות שקטה, טלוויזיה מוכרת, וכוס תה = ויסות מספיק. לא להכריח.'},
+      {ico:'📞',dim:'חברה',t:'קשר מרחוק = ויסות עצמי','b':'שיחת וידאו עם נכדים, תמונה משותפת, שיר בוואטסאפ — כולם מחברים ומגינים. הטכנולוגיה, גם אם לא שולטים בה לגמרי, היא כלי ויסות חשוב.'}
+    ],
+    create:'<strong>איך יוצרים פעילות לגיל השלישי?</strong><br>הנגישו ניסיון עבר → תנו תפקיד מוביל → חברו לנכדים → שמרו על נוחות גופנית.<br><em>דוגמה:</em> "סבא/סבתא — יש לך שיר מהילדות שאמא/סבתא שלך שרה לך? בוא/י נלמד את הנכדים."'
+  }
+};
+var curPrin = 'toddler';
+function showPrin(key, el) {
+  curPrin = key;
+  document.querySelectorAll('#prin-tabs .chip').forEach(function(c){c.classList.remove('on');});
+  if(el) el.classList.add('on');
+  var p = PRIN[key];
+  var html = '<div style="border-right:4px solid '+p.color+';padding-right:12px;margin-bottom:12px">'
+    +'<div style="font-size:1.1rem;font-weight:900;color:'+p.color+'">'+p.title+'</div></div>';
+  p.items.forEach(function(item){
+    html += '<div class="game-card" style="margin:0 0 10px">'
+      +'<div class="gc-head"><div class="gc-ico" style="background:#fff8e0">'+item.ico+'</div>'
+      +'<div><div class="gc-title">'+item.t+'</div></div></div>'
+      +'<div class="gc-body">'+item.b+'</div></div>';
+  });
+  html += '<div style="background:linear-gradient(135deg,#fff8e0,#fff0f8);border-radius:14px;padding:14px;margin-top:4px;font-size:.95rem;line-height:1.75;color:var(--night)">'+p.create+'</div>';
+  document.getElementById('prin-content').innerHTML = html;
+}
+showPrin('toddler', document.querySelector('#prin-tabs .chip'));
+</script>
+
+<!-- GAME BUILDER -->
+<div id="s-build" class="sc">
+  <div class="nav"><button class="back" onclick="showTab('home')">בחזרה &#8594;</button><div class="nav-title">🛠️ המצאת משחק</div></div>
+  <div style="padding:16px 20px 0">
+    <div style="font-family:'Frank Ruhl Libre',serif;font-size:1.9rem;font-weight:700;color:var(--berry);margin-bottom:4px">ממציאים משחק<br>משלנו</div>
+    <p style="font-size:.98rem;color:var(--night);margin-bottom:16px">5 שאלות מודרכות — בסוף כתבתם משחק שלא היה קיים לפני.</p>
+
+    <!-- PROGRESS -->
+    <div style="display:flex;gap:4px;margin-bottom:20px">
+      <div class="bst" id="bst1">1</div><div class="bst" id="bst2">2</div>
+      <div class="bst" id="bst3">3</div><div class="bst" id="bst4">4</div><div class="bst" id="bst5">5</div>
+    </div>
+
+    <!-- STEP 1: PROBLEM -->
+    <div id="bp1">
+      <div class="blbl">שאלה 1 מתוך 5</div>
+      <div class="bq">מה הבעיה שרוצים לפתור?</div>
+      <div class="bhint">לפני שממציאים משחק — צריך לדעת בשביל מה הוא קיים. כשהבעיה ברורה, המשחק כמעט כותב את עצמו.</div>
+      <div class="bex">💡 דוגמאות: "ילד שמסרב להיכנס לממ&quot;ד", "מבוגר עם מחשבות שלא עוצרות", "משפחה שעייפה ומרוגנת זה מזה"</div>
+      <textarea class="bta" id="b-prob" rows="3" placeholder="תאר/י את הבעיה בכמה מילים..."></textarea>
+      <div class="btip" id="tip1" style="display:none"></div>
+      <button class="btn btn-berry" style="margin-top:12px" onclick="nextBld(1)">המשך &#8592;</button>
+    </div>
+
+    <!-- STEP 2: WHO + WHEN -->
+    <div id="bp2" style="display:none">
+      <div class="blbl">שאלה 2 מתוך 5</div>
+      <div class="bq">מי משחק, ומה הסיטואציה?</div>
+      <div class="bhint">מידע זה ישנה את כל כיוון המשחק — לא רק את הקושי.</div>
+      <div class="bex">💡 לפעוט: חיקוי, קצב, חושים. לנוער: תפקידים בוגרים, הגיון. לגיל שלישי: ניסיון עבר, מנהיגות.</div>
+      <div class="bq" style="font-size:1rem;margin-top:12px;margin-bottom:6px">מי משחק?</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+        <div class="bchip" data-k="who" data-v="פעוט (עד 5)" onclick="bchip(this)">👶 פעוט</div>
+        <div class="bchip" data-k="who" data-v="ילד/ה (6–11)" onclick="bchip(this)">🧒 ילד/ה</div>
+        <div class="bchip" data-k="who" data-v="נוער (12–18)" onclick="bchip(this)">🧑 נוער</div>
+        <div class="bchip" data-k="who" data-v="מבוגר/ת" onclick="bchip(this)">👤 מבוגר/ת</div>
+        <div class="bchip" data-k="who" data-v="גיל שלישי" onclick="bchip(this)">👴 גיל שלישי</div>
+        <div class="bchip" data-k="who" data-v="כל המשפחה" onclick="bchip(this)">🏠 כל המשפחה</div>
+      </div>
+      <div class="bq" style="font-size:1rem;margin-bottom:6px">מה המצב?</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+        <div class="bchip" data-k="sit" data-v="בממ&quot;ד / אזעקה" onclick="bchip(this)">🔊 ממ"ד</div>
+        <div class="bchip" data-k="sit" data-v="המתנה ארוכה" onclick="bchip(this)">⏳ המתנה</div>
+        <div class="bchip" data-k="sit" data-v="בבית" onclick="bchip(this)">🏠 בבית</div>
+        <div class="bchip" data-k="sit" data-v="כל מצב" onclick="bchip(this)">✨ כל מצב</div>
+      </div>
+      <div class="bq" style="font-size:1rem;margin-bottom:6px">כמה זמן?</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+        <div class="bchip" data-k="time" data-v="עד דקה" onclick="bchip(this)">⚡ עד דקה</div>
+        <div class="bchip" data-k="time" data-v="3–5 דקות" onclick="bchip(this)">⏱ 3–5 דק׳</div>
+        <div class="bchip" data-k="time" data-v="10–15 דקות" onclick="bchip(this)">🕐 10–15 דק׳</div>
+        <div class="bchip" data-k="time" data-v="חצי שעה ומעלה" onclick="bchip(this)">🌙 חצי שעה+</div>
+      </div>
+      <div class="btip" id="tip2" style="display:none"></div>
+      <button class="btn btn-berry" onclick="nextBld(2)">המשך &#8592;</button>
+    </div>
+
+    <!-- STEP 3: DIMENSION -->
+    <div id="bp3" style="display:none">
+      <div class="blbl">שאלה 3 מתוך 5</div>
+      <div class="bq">דרך איזה ממד לגשת לבעיה?</div>
+      <div class="bhint">כל בעיה ניתן לפתור מכמה כיוונים. הממד שתבחרו ישפיע על הטון, הכלים, והתנועה במשחק.</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin:12px 0">
+        <div class="dpick" data-v="גוף" onclick="dpick(this)">
+          <div class="dp-i">🫁</div><div><div class="dp-n">גוף</div><div class="dp-d">נשימה, תנועה, קצב, תחושות פיזיות. עובד מהר — לפני שהמחשבה מספיקה להתנגד.</div></div>
+        </div>
+        <div class="dpick" data-v="רגש" onclick="dpick(this)">
+          <div class="dp-i">💛</div><div><div class="dp-n">רגש</div><div class="dp-d">מתן שם, לגיטימציה, ביטוי. רגש לא מדובר גדל — רגש שמדברים בו מתרכך.</div></div>
+        </div>
+        <div class="dpick" data-v="מחשבות" onclick="dpick(this)">
+          <div class="dp-i">🧠</div><div><div class="dp-n">מחשבות</div><div class="dp-d">ארגון, אתגור, דחייה. לכשמחשבות חוזרות בלי הפסקה ולא נותנות מנוח.</div></div>
+        </div>
+        <div class="dpick" data-v="דמיון" onclick="dpick(this)">
+          <div class="dp-i">🌈</div><div><div class="dp-n">דמיון</div><div class="dp-d">ויזואליזציה, סיפור, דמויות. המוח מגיב לדמיון כמעט כמו למציאות.</div></div>
+        </div>
+        <div class="dpick" data-v="חברה" onclick="dpick(this)">
+          <div class="dp-i">🤝</div><div><div class="dp-n">חברה</div><div class="dp-d">קשר, תפקידים, שיתוף. חיבור אנושי הוא גורם ההגנה הגדול ביותר בחירום.</div></div>
+        </div>
+        <div class="dpick" data-v="אמונות" onclick="dpick(this)">
+          <div class="dp-i">🌟</div><div><div class="dp-n">מערכת אמונות</div><div class="dp-d">ניסיון עבר, ערכים, משמעות. "עברתי דברים קשים — ויצאתי." זה כוח אמיתי.</div></div>
+        </div>
+      </div>
+      <div class="btip" id="tip3" style="display:none"></div>
+      <button class="btn btn-berry" onclick="nextBld(3)">המשך &#8592;</button>
+    </div>
+
+    <!-- STEP 4: MECHANICS -->
+    <div id="bp4" style="display:none">
+      <div class="blbl">שאלה 4 מתוך 5</div>
+      <div class="bq">מה יקרה במשחק — המנגנון?</div>
+      <div class="bhint">כל משחק מבוסס על מנגנון אחד פשוט. בחרו את המנגנון שמרגיש מתאים לבעיה ולאנשים.</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin:12px 0">
+        <div class="bchip2" data-v="שרשרת — כל אחד מוסיף בתורו" onclick="mpick(this)">🔗 שרשרת — כל אחד מוסיף בתורו</div>
+        <div class="bchip2" data-v="ניחוש — אחד יוצר, השאר מנחשים" onclick="mpick(this)">🔍 ניחוש — אחד יוצר, השאר מנחשים</div>
+        <div class="bchip2" data-v="ספירה / מדידה — כמות שניות, נקודות" onclick="mpick(this)">🔢 ספירה / מדידה — כמות, שניות, נקודות</div>
+        <div class="bchip2" data-v="בנייה — יחד יוצרים משהו" onclick="mpick(this)">🏗️ בנייה — יחד יוצרים משהו</div>
+        <div class="bchip2" data-v="תפקידים — כל אחד הוא דמות" onclick="mpick(this)">🎭 תפקידים — כל אחד הוא דמות</div>
+        <div class="bchip2" data-v="בחירה — כל אחד בוחר ומסביר" onclick="mpick(this)">🃏 בחירה — כל אחד בוחר ומסביר</div>
+        <div class="bchip2" data-v="תנועה — גוף שעושה משהו" onclick="mpick(this)">🕺 תנועה — גוף שעושה משהו</div>
+        <div class="bchip2" data-v="כתיבה — כל אחד כותב ואז חולק" onclick="mpick(this)">✍️ כתיבה — כל אחד כותב ואז חולק</div>
+      </div>
+      <div class="btip" id="tip4" style="display:none"></div>
+      <button class="btn btn-berry" onclick="nextBld(4)">המשך &#8592;</button>
+    </div>
+
+    <!-- STEP 5: WRITE IT -->
+    <div id="bp5" style="display:none">
+      <div class="blbl">שאלה 5 מתוך 5 — כתיבת המשחק</div>
+      <div class="bq">עכשיו — כותבים.</div>
+      <div class="bhint" id="b-summary"></div>
+
+      <div class="bq" style="font-size:1rem;margin-top:14px;margin-bottom:6px">שם המשחק:</div>
+      <input type="text" class="bta" id="b-name" placeholder="תנו שם שמזמין..." style="border-radius:50px;padding:12px 18px">
+
+      <div class="bq" style="font-size:1rem;margin-top:12px;margin-bottom:6px">מה עושים? (הוראות):</div>
+      <textarea class="bta" id="b-how" rows="4" placeholder="תארו שלב אחר שלב מה קורה במשחק..."></textarea>
+
+      <div class="bq" style="font-size:1rem;margin-top:12px;margin-bottom:6px">מה הכלל / ה&quot;ניצחון&quot;?</div>
+      <textarea class="bta" id="b-rule" rows="2" placeholder="מה עוצר את המשחק? מה נחשב להצלחה?"></textarea>
+
+      <div class="bq" style="font-size:1rem;margin-top:12px;margin-bottom:6px">ומה שדרוג אפשרי? (אופציונלי):</div>
+      <textarea class="bta" id="b-bonus" rows="2" placeholder="איך אפשר להפוך אותו למאתגר / מצחיק / עמוק יותר?"></textarea>
+
+      <button class="btn btn-sun" style="margin-top:14px;background:var(--sun);color:var(--ink)" onclick="showFinalGame()">✨ הצג/י את המשחק שיצרתי!</button>
+    </div>
+
+    <!-- FINAL RESULT -->
+    <div id="bp6" style="display:none">
+      <div class="blbl">המשחק שלך</div>
+      <div id="b-result"></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="copyMyGame()">📋 העתק</button>
+        <button class="btn btn-berry btn-sm" style="flex:1" onclick="resetBld()">🔄 משחק חדש</button>
+      </div>
+    </div>
+
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<style>
+.bst{width:32px;height:32px;border-radius:50%;background:var(--border);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:900;flex-shrink:0;transition:all .3s}
+.bst.cur{background:var(--berry);transform:scale(1.1)}
+.bst.done{background:var(--sky)}
+.blbl{font-size:.78rem;font-weight:900;color:var(--berry);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.bq{font-family:"Frank Ruhl Libre",serif;font-size:1.6rem;font-weight:700;color:var(--berry);margin-bottom:6px;line-height:1.25}
+.bhint{font-size:.95rem;color:var(--night);line-height:1.65;margin-bottom:10px}
+.bex{font-size:.88rem;color:var(--ink3);background:#fff8e0;border-radius:10px;padding:8px 12px;margin-bottom:12px;line-height:1.6}
+.btip{background:rgba(11,123,110,.08);border-right:4px solid var(--sky);padding:10px 14px;border-radius:0 10px 10px 0;font-size:.95rem;color:var(--sky2);line-height:1.65;margin-top:10px}
+.bta{width:100%;background:#fff;border:2px solid var(--border);border-radius:16px;padding:13px 16px;font-family:"Heebo",sans-serif;font-size:1rem;color:var(--night);resize:none;line-height:1.7;transition:border-color .2s}
+.bta:focus{outline:none;border-color:var(--sky)}
+.bta::placeholder{color:var(--ink3)}
+.bchip{padding:9px 16px;border-radius:50px;border:2px solid var(--border);background:#fff;font-size:.95rem;font-weight:700;cursor:pointer;color:var(--night);transition:all .15s}
+.bchip.on{border-color:var(--sky);background:rgba(11,123,110,.08);color:var(--sky2)}
+.bchip2{padding:11px 16px;border-radius:14px;border:2px solid var(--border);background:#fff;font-size:.95rem;font-weight:700;cursor:pointer;color:var(--night);transition:all .15s}
+.bchip2.on{border-color:var(--berry);background:rgba(123,16,64,.06);color:var(--berry)}
+.dpick{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:#fff;border:2px solid var(--border);border-radius:16px;cursor:pointer;transition:all .2s}
+.dpick.on{border-color:var(--sky);background:rgba(11,123,110,.06)}
+.dp-i{font-size:1.5rem;flex-shrink:0;width:34px;text-align:center}
+.dp-n{font-size:1rem;font-weight:900;color:var(--berry);margin-bottom:3px}
+.dp-d{font-size:.88rem;color:var(--night);line-height:1.5}
+.game-final{background:#fff;border-radius:22px;border:2px solid var(--border);padding:20px;box-shadow:0 3px 16px rgba(0,0,0,.08)}
+.gf-title{font-family:"Frank Ruhl Libre",serif;font-size:1.5rem;font-weight:700;color:var(--berry);margin-bottom:6px}
+.gf-meta{font-size:.85rem;color:var(--ink3);margin-bottom:14px}
+.gf-sec{font-size:.8rem;font-weight:900;color:var(--sky);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px;margin-top:12px}
+.gf-body{font-size:1rem;line-height:1.75;color:var(--night)}
+.gf-bonus{background:#e8f4e8;border-radius:10px;padding:10px 12px;font-size:.92rem;color:#2a5a2a;margin-top:10px}
+</style>
+
+<script>
+var BD = {prob:'',who:'',sit:'',time:'',dim:'',mech:'',name:'',how:'',rule:'',bonus:''};
+
+var TIPS = {
+  prob: function(v) {
+    if (!v) return '';
+    if (v.length < 10) return 'נסו להיות ספציפיים יותר — "ילד שמסרב להיכנס לממ"ד" טוב יותר מ"פחד".';
+    return '✓ בעיה ברורה — זה הבסיס שעליו יבנה המשחק.';
+  },
+  who: {
+    'פעוט (עד 5)': 'לפעוטות: חיקוי, קצב, חושים — לא הסברים. המבוגר מדגים ולא מסביר.',
+    'ילד/ה (6–11)': 'לילדים: חוק ברור + ניצחון קטן + הם המובילים. כשהם מחליטים — הם נרגעים.',
+    'נוער (12–18)': 'לנוער: תפקיד שנשמע בוגר, הגיון ברור, אל תכריחו. הזמינו — לא כפו.',
+    'מבוגר/ת': 'למבוגרים: גוף קודם, קצר, עם אחרים. 8 דקות לבד עוזרות יותר משיחה ארוכה.',
+    'גיל שלישי': 'לגיל השלישי: ניסיון עבר כמשאב, מנהיגות, ישיבה נוחה. אל תדרשו תנועה גדולה.',
+    'כל המשפחה': 'למשפחה: מנגנון פשוט שכולם מבינים מיד. ניצחון שכולם שותפים בו.'
+  },
+  sit: {
+    'בממ"ד / אזעקה': 'בממ"ד: שקט, לא תנועה גדולה, מהיר. כלים שעוצרים את הלולאה — לא שמסבירים.',
+    'המתנה ארוכה': 'בהמתנה: אפשר להיות קצת יותר קולי ויצירתי. עיסוק שמחזיר תחושת שליטה.',
+    'בבית': 'בבית: יש מרחב ומשאבים. אפשר לבנות, לכתוב, לצייר. יכול להיות ארוך יותר.',
+    'כל מצב': 'בכל מצב: פשטות גוברת. ככל שפחות ציוד ופחות כללים — יותר גמיש.'
+  },
+  dim: {
+    'גוף': 'עם ממד הגוף: הפעולה הגופנית היא המשחק עצמו — לא "עזר" אליו. גוף לפני מחשבה.',
+    'רגש': 'עם ממד הרגש: לגיטימציה לפני פתרון. המשחק צריך להגיד "הרגש שלך בסדר" — לא "שחרר אותו".',
+    'מחשבות': 'עם ממד המחשבות: תנו למוח עבודה שהוא אוהב — חידה, שרשרת, ניחוש. הוא יפסיק לדאוג.',
+    'דמיון': 'עם ממד הדמיון: תנו רשות לצאת מהמציאות. גיבורים, סיפורים, מקומות. המוח מגיב לדמיון כמו לממשי.',
+    'חברה': 'עם ממד החברה: כל אחד/ת בתפקיד שווה. אחד/ת מוביל/ה, השאר תורמים. "ביחד" הוא הניצחון.',
+    'אמונות': 'עם ממד האמונות: אל תמציאו — חפשו מה כבר קיים. הניסיון שלהם הוא הכלי.'
+  },
+  mech: {
+    'שרשרת — כל אחד מוסיף בתורו': 'שרשרת עובדת כי אף אחד/ת לא נושא/ת את הכל לבד. כולם תורמים קטן — יוצרים גדול.',
+    'ניחוש — אחד יוצר, השאר מנחשים': 'ניחוש יוצר מתח שקט ומוציא את הקשב מהחרדה. המצייר/ת מרגיש/ה כוח, המנחשים — עניין.',
+    'ספירה / מדידה — כמות שניות, נקודות': 'ספירה נותנת ל"מנצח" מטרה מוגדרת. תחושת התקדמות מדידה = שליטה.',
+    'בנייה — יחד יוצרים משהו': 'בנייה משותפת = ניצחון משותף. כולם חלק מהיצירה — אף אחד/ת לא כשל/ה.',
+    'תפקידים — כל אחד הוא דמות': 'תפקיד מרחיק מ"אני" ל"הדמות שלי". אפשר להגיד ולהרגיש דברים שקשה ישירות.',
+    'בחירה — כל אחד בוחר ומסביר': 'בחירה + הסבר = מחשבה מסודרת. "למה בחרת?" = רפלקסיה בלי שהרגשתם שעשיתם אותה.',
+    'תנועה — גוף שעושה משהו': 'תנועה שוברת קיפאון. גוף שזז — ראש שנרגע. לא צריך להסביר למה.',
+    'כתיבה — כל אחד כותב ואז חולק': 'כתיבה מארגנת מחשבות לפני שמדברים. מה שכתוב קל יותר לשתף.'
+  }
+};
+
+function bchip(el) {
+  var k = el.getAttribute('data-k');
+  document.querySelectorAll('[data-k="'+k+'"]').forEach(function(c){c.classList.remove('on');});
+  el.classList.add('on');
+  BD[k] = el.getAttribute('data-v');
+}
+
+function dpick(el) {
+  document.querySelectorAll('.dpick').forEach(function(d){d.classList.remove('on');});
+  el.classList.add('on');
+  BD.dim = el.getAttribute('data-v');
+}
+
+function mpick(el) {
+  document.querySelectorAll('.bchip2').forEach(function(d){d.classList.remove('on');});
+  el.classList.add('on');
+  BD.mech = el.getAttribute('data-v');
+}
+
+function nextBld(step) {
+  // Validate and show tip
+  var tipEl = document.getElementById('tip'+(step));
+  var tip = '';
+
+  if (step === 1) {
+    BD.prob = document.getElementById('b-prob').value.trim();
+    if (!BD.prob) { alert('כתבו את הבעיה לפני שממשיכים.'); return; }
+    tip = TIPS.prob(BD.prob);
+  }
+  if (step === 2) {
+    if (!BD.who) { alert('בחרו מי משחק.'); return; }
+    var whoTip = TIPS.who[BD.who] || '';
+    var sitTip = BD.sit ? (TIPS.sit[BD.sit] || '') : '';
+    tip = [whoTip, sitTip].filter(Boolean).join(' | ');
+  }
+  if (step === 3) {
+    if (!BD.dim) { alert('בחרו ממד.'); return; }
+    tip = TIPS.dim[BD.dim] || '';
+  }
+  if (step === 4) {
+    if (!BD.mech) { alert('בחרו מנגנון.'); return; }
+    tip = TIPS.mech[BD.mech] || '';
+    // Before going to step 5, build the summary prompt
+    var sumEl = document.getElementById('b-summary');
+    sumEl.innerHTML = '<strong>הנה מה שבחרתם עד עכשיו:</strong><br>'
+      + '🎯 <strong>בעיה:</strong> '+BD.prob+'<br>'
+      + '👥 <strong>מי:</strong> '+BD.who+(BD.sit ? ' | <strong>מצב:</strong> '+BD.sit : '')+(BD.time ? ' | <strong>זמן:</strong> '+BD.time : '')+'<br>'
+      + '🔬 <strong>ממד:</strong> '+BD.dim+' | <strong>מנגנון:</strong> '+BD.mech+'<br><br>'
+      + 'עכשיו — המציאו את המשחק. הכלים שבחרתם הם הבסיס.<br>'
+      + '<em>טיפ: שם טוב = שם שמזמין. הוראות טובות = שלב, שלב, שלב. כלל טוב = ברור ופשוט.</em>';
+  }
+
+  if (tipEl && tip) { tipEl.innerHTML = tip; tipEl.style.display = 'block'; }
+
+  // Move to next step after short delay
+  setTimeout(function() {
+    showBldStep(step + 1);
+  }, tip ? 800 : 0);
+}
+
+function showBldStep(n) {
+  [1,2,3,4,5,6].forEach(function(i){
+    var el = document.getElementById('bp'+i);
+    if (el) el.style.display = (i===n) ? 'block' : 'none';
+  });
+  [1,2,3,4,5].forEach(function(i){
+    var st = document.getElementById('bst'+i);
+    if (!st) return;
+    st.classList.remove('cur','done');
+    if (i < n) st.classList.add('done');
+    if (i === n) st.classList.add('cur');
+  });
+  window.scrollTo(0,0);
+}
+
+function showFinalGame() {
+  BD.name  = (document.getElementById('b-name').value || '').trim();
+  BD.how   = (document.getElementById('b-how').value  || '').trim();
+  BD.rule  = (document.getElementById('b-rule').value || '').trim();
+  BD.bonus = (document.getElementById('b-bonus').value|| '').trim();
+
+  if (!BD.name || !BD.how) { alert('כתבו לפחות שם והוראות.'); return; }
+
+  var html2 = '<div class="game-final">'
+    + '<div class="gf-title">'+BD.name+'</div>'
+    + '<div class="gf-meta">'+BD.who+(BD.sit ? ' · '+BD.sit : '')+(BD.time ? ' · '+BD.time : '')+' · ממד: '+BD.dim+'</div>'
+    + '<div class="gf-sec">הבעיה שהמשחק פותר</div>'
+    + '<div class="gf-body">'+BD.prob+'</div>'
+    + '<div class="gf-sec">מה עושים?</div>'
+    + '<div class="gf-body">'+BD.how+'</div>'
+    + (BD.rule ? '<div class="gf-sec">הכלל / הניצחון</div><div class="gf-body">'+BD.rule+'</div>' : '')
+    + (BD.bonus ? '<div class="gf-bonus">💡 שדרוג: '+BD.bonus+'</div>' : '')
+    + '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:.82rem;color:var(--ink3)">מנגנון: '+BD.mech+' | ממד: '+BD.dim+'</div>'
+    + '</div>';
+
+  document.getElementById('b-result').innerHTML = html2;
+  showBldStep(6);
+}
+
+function copyMyGame() {
+  var txt = BD.name + '\n\n'
+    + 'בעיה: ' + BD.prob + '\n'
+    + 'מי: ' + BD.who + (BD.sit ? ' | ' + BD.sit : '') + (BD.time ? ' | ' + BD.time : '') + '\n\n'
+    + 'מה עושים:\n' + BD.how + '\n\n'
+    + (BD.rule ? 'כלל: ' + BD.rule + '\n\n' : '')
+    + (BD.bonus ? 'שדרוג: ' + BD.bonus : '');
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(function(){ alert('הועתק — הדבק/י בכל מקום!'); });
+  }
+}
+
+function resetBld() {
+  BD = {prob:'',who:'',sit:'',time:'',dim:'',mech:'',name:'',how:'',rule:'',bonus:''};
+  document.querySelectorAll('.bchip,.bchip2,.dpick').forEach(function(c){c.classList.remove('on');});
+  ['b-prob','b-name','b-how','b-rule','b-bonus'].forEach(function(id){
+    var el = document.getElementById(id); if(el) el.value='';
+  });
+  showBldStep(1);
+}
+</script>
+</body>
